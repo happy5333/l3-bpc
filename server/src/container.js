@@ -1,0 +1,151 @@
+import * as userRepository from './repositories/user.repository.js';
+import * as refreshTokenRepository from './repositories/refresh-token.repository.js';
+import * as roleRepository from './repositories/role.repository.js';
+import * as userRoleRepository from './repositories/user-role.repository.js';
+import * as organizationRepository from './repositories/organization.repository.js';
+import * as budgetCycleRepository from './repositories/budget-cycle.repository.js';
+import * as auditRepository from './repositories/audit.repository.js';
+import * as permissionCatalogRepository from './repositories/permission-catalog.repository.js';
+import * as roleActionPermissionRepository from './repositories/role-action-permission.repository.js';
+import * as roleFieldPermissionRepository from './repositories/role-field-permission.repository.js';
+import * as dimensionRepository from './repositories/business-dimension.repository.js';
+import * as roleDimensionRuleRepository from './repositories/role-dimension-rule.repository.js';
+import * as systemParamRepository from './repositories/system-param.repository.js';
+import * as tenantRepository from './repositories/tenant.repository.js';
+import { withTransaction } from './db/pool.js';
+import { hashPassword, verifyPassword } from './utils/password.js';
+import { createTokenSigner, generateRefreshToken, hashRefreshToken } from './utils/token.js';
+import { logger } from './utils/logger.js';
+import { env } from './config/env.js';
+import { createAuthService } from './services/auth.service.js';
+import { createAuditService } from './services/audit.service.js';
+import { createConfigService } from './services/config.service.js';
+import { createEntitlementService } from './services/entitlement.service.js';
+import { createLifecycleEventService } from './services/lifecycle-event.service.js';
+import { createPermissionService } from './services/permission.service.js';
+import { createProfileService } from './services/profile.service.js';
+import { createSystemUserService } from './services/system/user.service.js';
+import { createSystemRoleService } from './services/system/role.service.js';
+import { createSystemOrganizationService } from './services/system/organization.service.js';
+import { createBudgetCycleService } from './services/system/budget-cycle.service.js';
+import { createPermissionCatalogService } from './services/system/permission-catalog.service.js';
+import { createBusinessDimensionService } from './services/system/business-dimension.service.js';
+import { createRolePermissionConfigService } from './services/system/role-permission-config.service.js';
+import { createAuthenticate } from './middlewares/authenticate.js';
+import { createTenantContext } from './middlewares/tenant-context.js';
+import { createRequirePermission } from './middlewares/require-permission.js';
+
+const signAccessToken = createTokenSigner({
+  secret: env.JWT_SECRET,
+  expiresIn: env.JWT_EXPIRES_IN,
+});
+
+export const auditService = createAuditService({ auditRepository });
+export const configService = createConfigService({ systemParamRepository, logger });
+export const entitlementService = createEntitlementService();
+export const lifecycleEventService = createLifecycleEventService({ logger });
+
+export const authService = createAuthService({
+  userRepository,
+  refreshTokenRepository,
+  withTransaction,
+  hashPassword,
+  verifyPassword,
+  signAccessToken,
+  generateRefreshToken,
+  hashRefreshToken,
+  expiresIn: env.JWT_EXPIRES_IN,
+  refreshTokenTtlDays: env.REFRESH_TOKEN_TTL_DAYS,
+  auditService,
+});
+
+export const permissionService = createPermissionService({
+  roleRepository,
+  permissionCatalogRepository,
+});
+
+export const profileService = createProfileService({
+  userRepository,
+  roleRepository,
+  permissionCatalogRepository,
+  permissionService,
+});
+
+export const systemUserService = createSystemUserService({
+  userRepository,
+  userRoleRepository,
+  roleRepository,
+  organizationRepository,
+  refreshTokenRepository,
+  withTransaction,
+  hashPassword,
+  verifyPassword,
+  auditService,
+  lifecycleEventService,
+});
+
+export const systemRoleService = createSystemRoleService({
+  roleRepository,
+  userRoleRepository,
+  roleActionPermissionRepository,
+  roleFieldPermissionRepository,
+  roleDimensionRuleRepository,
+  withTransaction,
+  auditService,
+  lifecycleEventService,
+});
+
+export const systemOrganizationService = createSystemOrganizationService({
+  organizationRepository,
+  userRepository,
+  tenantRepository,
+  withTransaction,
+  auditService,
+});
+
+export const budgetCycleService = createBudgetCycleService({
+  budgetCycleRepository,
+  tenantRepository,
+  withTransaction,
+  auditService,
+});
+
+export const permissionCatalogService = createPermissionCatalogService({ permissionCatalogRepository });
+
+export const businessDimensionService = createBusinessDimensionService({ dimensionRepository });
+
+export const rolePermissionConfigService = createRolePermissionConfigService({
+  roleRepository,
+  permissionCatalogRepository,
+  roleActionPermissionRepository,
+  roleFieldPermissionRepository,
+  dimensionRepository,
+  roleDimensionRuleRepository,
+  tenantRepository,
+  withTransaction,
+  auditService,
+});
+
+export const authenticate = createAuthenticate({
+  secret: env.JWT_SECRET,
+  loadAuthState: userRepository.findAuthStateById,
+});
+export const tenantContext = createTenantContext({ userRepository });
+export const requirePermission = createRequirePermission({ permissionService });
+
+export const repositories = {
+  userRepository,
+  refreshTokenRepository,
+  roleRepository,
+  userRoleRepository,
+  organizationRepository,
+  budgetCycleRepository,
+  auditRepository,
+  permissionCatalogRepository,
+  roleActionPermissionRepository,
+  roleFieldPermissionRepository,
+  dimensionRepository,
+  roleDimensionRuleRepository,
+  systemParamRepository,
+  tenantRepository,
+};
