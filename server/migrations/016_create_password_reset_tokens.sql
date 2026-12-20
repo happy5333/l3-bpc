@@ -1,4 +1,4 @@
--- SPEC-002 找回密码：一次性密码重置令牌表
+-- L3-BPC-SPEC-002 找回密码：一次性密码重置令牌表
 -- 执行方式：mysql -u <user> -p <db> < migrations/016_create_password_reset_tokens.sql
 
 CREATE TABLE IF NOT EXISTS `password_reset_tokens` (

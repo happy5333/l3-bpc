@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440">
+<title>BPC 工作台 · Dashboard 原型</title>
+<style>
+  :root {
+    --primary: #1F3A5F;
+    --primary-light: #2E5282;
+    --accent: #E67E22;
+    --danger: #F56C6C;
+    --success: #67C23A;
+    --bg: #F4F6FA;
+    --text: #303133;
+    --text-regular: #606266;
+    --text-secondary: #909399;
+    --text-placeholder: #C0C4CC;
+    --border: #EBEEF5;
+    --border-light: #F2F6FC;
+    --radius: 8px;
+    --shadow: 0 1px 4px rgba(0, 0, 0, .06);
+    --shadow-hover: 0 4px 16px rgba(0, 0, 0, .10);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; padding: 0; height: 100%; }
+
+  body {
+    font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ==================== 布局骨架 ==================== */
+  .app-wrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    min-width: 1280px;
+  }
+
+  /* ==================== 顶栏 ==================== */
+  .app-header {
+    height: 56px;
+    flex-shrink: 0;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 10;
+  }
+
+  .header-left { display: flex; align-items: center; gap: 20px; }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 1px;
+  }
+
+  .logo svg { width: 22px; height: 22px; }
+
+  .breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .breadcrumb .sep { color: var(--text-placeholder); }
+  .breadcrumb .current { color: var(--text); font-weight: 500; }
+
+  .header-right { display: flex; align-items: center; gap: 12px; }
+
+  .global-search {
+    width: 190px;
+    height: 32px;
+    padding: 0 12px 0 30px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text);
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C0C4CC' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 9px center / 14px;
+    outline: none;
+    transition: border-color .2s;
+  }
+
+  .global-search:focus { border-color: var(--primary-light); }
+  .global-search::placeholder { color: var(--text-placeholder); }
+
+  .period-select,
+  .lang-select {
+    height: 32px;
+    padding: 0 26px 0 28px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text);
+    appearance: none;
+    outline: none;
+    cursor: pointer;
+    font-family: inherit;
+    background-repeat: no-repeat;
+    transition: border-color .2s;
+  }
+
+  .period-select {
+    padding-left: 11px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23909399' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 8px center;
+    background-size: 12px;
+  }
+
+  .lang-select {
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23909399' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a15 15 0 010 18 15 15 0 010-18'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23909399' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-position: 9px center, right 8px center;
+    background-size: 14px, 12px;
+  }
+
+  .period-select:hover,
+  .lang-select:hover { border-color: var(--primary-light); }
+
+  .avatar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: background .2s;
+    margin-left: 2px;
+  }
+
+  .avatar-wrap:hover { background: var(--border-light); }
+
+  .avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 500;
+  }
+
+  .avatar-name { font-size: 13px; color: var(--text-regular); }
+
+  /* ==================== 主体 ==================== */
+  .app-body { flex: 1; display: flex; min-height: 0; }
+
+  /* ==================== 侧边栏 ==================== */
+  .sidebar {
+    width: 200px;
+    flex-shrink: 0;
+    background: var(--primary);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar-logo {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+  }
+
+  .sidebar-logo-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #E67E22, #d16a15);
+    color: #fff;
+    font-weight: 700;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sidebar-logo-text { color: #fff; font-size: 15px; font-weight: 600; letter-spacing: .5px; }
+  .sidebar-logo-sub { color: rgba(255, 255, 255, .45); font-size: 11px; line-height: 1.2; }
+
+  .sidebar-nav { flex: 1; padding: 10px 0; overflow-y: auto; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 18px;
+    color: rgba(255, 255, 255, .72);
+    font-size: 14px;
+    cursor: pointer;
+    position: relative;
+    transition: background .2s, color .2s;
+  }
+
+  .nav-item:hover { background: rgba(255, 255, 255, .06); color: #fff; }
+
+  .nav-item.active {
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+    font-weight: 500;
+  }
+
+  .nav-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 0 2px 2px 0;
+    background: var(--accent);
+  }
+
+  .nav-icon { display: flex; align-items: center; }
+  .nav-icon svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+  .sidebar-footer {
+    padding: 12px 18px;
+    color: rgba(255, 255, 255, .35);
+    font-size: 11px;
+    border-top: 1px solid rgba(255, 255, 255, .08);
+  }
+
+  /* ==================== 内容区容器 ==================== */
+  .content-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+  /* ==================== 动态页签栏 ==================== */
+  .page-tabs-bar {
+    height: 40px;
+    flex-shrink: 0;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .page-tabs-bar::-webkit-scrollbar { height: 3px; }
+  .page-tabs-bar::-webkit-scrollbar-thumb { background: #DCDFE6; border-radius: 2px; }
+
+  .page-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: #fff;
+    font-size: 12px;
+    color: var(--text-regular);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-family: inherit;
+    transition: color .15s, border-color .15s, background .15s;
+  }
+
+  .page-tab:hover { color: var(--primary); border-color: var(--primary-light); }
+
+  .page-tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .page-tab-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    padding: 0;
+    opacity: .55;
+    transition: background .15s, opacity .15s;
+  }
+
+  .page-tab-close:hover { background: rgba(0, 0, 0, .12); opacity: 1; }
+  .page-tab.active .page-tab-close:hover { background: rgba(255, 255, 255, .28); }
+  .page-tab-close svg { width: 9px; height: 9px; stroke: currentColor; fill: none; stroke-width: 3; }
+
+  /* ==================== 占位页面 ==================== */
+  .placeholder-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 440px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .placeholder-page svg {
+    width: 52px;
+    height: 52px;
+    stroke: var(--text-placeholder);
+    fill: none;
+    stroke-width: 1.4;
+    margin-bottom: 14px;
+  }
+
+  .placeholder-title { font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .placeholder-desc { font-size: 13px; color: var(--text-secondary); }
+
+  .placeholder-hint {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--text-placeholder);
+    padding: 5px 12px;
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+  }
+
+  /* ==================== 主内容 ==================== */
+  .main-content {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px 20px 24px;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .page-title { font-size: 20px; font-weight: 600; color: var(--text); }
+
+  .role-toggle { display: flex; align-items: center; gap: 10px; }
+  .role-label { font-size: 12px; color: var(--text-secondary); }
+
+  .role-group {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .role-btn {
+    border: 0;
+    background: transparent;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: var(--text-regular);
+    cursor: pointer;
+    font-family: inherit;
+    transition: background .15s, color .15s;
+  }
+
+  .role-btn + .role-btn { border-left: 1px solid var(--border); }
+  .role-btn:hover { background: var(--border-light); }
+  .role-btn.active { background: var(--primary); color: #fff; }
+
+  /* ==================== Tab Bar ==================== */
+  .main-tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  .main-tab {
+    position: relative;
+    border: 0;
+    background: transparent;
+    padding: 9px 16px;
+    font-size: 14px;
+    color: var(--text-regular);
+    cursor: pointer;
+    font-family: inherit;
+    transition: color .2s;
+  }
+
+  .main-tab:hover { color: var(--primary); }
+  .main-tab.active { color: var(--primary); font-weight: 600; }
+
+  .main-tab.active::after {
+    content: '';
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: -1px;
+    height: 2px;
+    background: var(--primary);
+    border-radius: 1px;
+  }
+
+  /* ==================== KPI 卡片区 ==================== */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .kpi-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px;
+    min-height: 118px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: box-shadow .2s;
+  }
+
+  .kpi-card:hover { box-shadow: var(--shadow-hover); }
+  .kpi-card.is-accent { border: 2px solid var(--accent); }
+
+  .kpi-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .kpi-label { font-size: 14px; color: var(--text); font-weight: 500; line-height: 1.4; }
+
+  .kpi-label small {
+    display: block;
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+
+  .kpi-num {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--primary);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .kpi-num.danger { color: var(--danger); }
+  .kpi-num.accent { color: var(--accent); }
+
+  .kpi-sub { font-size: 12px; color: var(--text-secondary); margin-top: 6px; }
+  .kpi-sub.accent { color: var(--accent); }
+  .kpi-sub.muted { opacity: .55; }
+
+  .progress-track {
+    height: 6px;
+    border-radius: 3px;
+    background: #EBEEF5;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .progress-fill { height: 100%; border-radius: 3px; transition: width .4s ease; }
+
+  /* ==================== 两栏 ==================== */
+  .two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px;
+  }
+
+  .card-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .card-title { font-size: 15px; font-weight: 600; color: var(--text); }
+  .card-link { font-size: 12px; color: var(--primary-light); cursor: pointer; }
+  .card-link:hover { text-decoration: underline; }
+
+  .right-col { display: flex; flex-direction: column; gap: 16px; }
+
+  /* ==================== 待办 Tab ==================== */
+  .todo-tabs {
+    display: flex;
+    gap: 2px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 10px;
+    overflow-x: auto;
+  }
+
+  .todo-tabs::-webkit-scrollbar { height: 0; }
+
+  .todo-tab {
+    border: 0;
+    background: transparent;
+    padding: 7px 10px;
+    font-size: 13px;
+    color: var(--text-regular);
+    cursor: pointer;
+    font-family: inherit;
+    position: relative;
+    white-space: nowrap;
+  }
+
+  .todo-tab .count { color: var(--text-secondary); font-size: 12px; margin-left: 2px; }
+  .todo-tab:hover { color: var(--primary); }
+  .todo-tab.active { color: var(--primary); font-weight: 600; }
+
+  .todo-tab.active::after {
+    content: '';
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: -1px;
+    height: 2px;
+    background: var(--primary);
+  }
+
+  /* ==================== 待办列表 ==================== */
+  .todo-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 8px 10px 12px;
+    border-radius: 6px;
+    position: relative;
+    cursor: pointer;
+    transition: background .15s;
+  }
+
+  .todo-item:hover { background: var(--border-light); }
+  .todo-item.urgent { background: #fef6f6; }
+  .todo-item.urgent:hover { background: #fdeeee; }
+
+  .todo-item.urgent::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 0 2px 2px 0;
+    background: var(--danger);
+  }
+
+  .todo-icon {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eef3fa;
+    color: var(--primary);
+  }
+
+  .todo-icon svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; }
+  .todo-icon.warn { background: #fdeeee; color: var(--danger); }
+  .todo-icon.ret { background: #fdf0e6; color: var(--accent); }
+  .todo-icon.sub { background: #eef7f0; color: var(--success); }
+
+  .todo-body { flex: 1; min-width: 0; }
+
+  .todo-title {
+    font-size: 13px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1.5;
+  }
+
+  .todo-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .todo-meta .dot { margin: 0 4px; color: var(--text-placeholder); }
+
+  .badge {
+    display: inline-block;
+    padding: 0 6px;
+    height: 18px;
+    line-height: 18px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .badge.urgent { background: #fde2e2; color: #c45656; }
+  .badge.ret { background: #fdf0e6; color: #c96a12; }
+  .badge.appr { background: #e8f0fa; color: var(--primary-light); }
+  .badge.sub { background: #eef7f0; color: #4e9a33; }
+
+  .todo-arrow { color: var(--text-placeholder); flex-shrink: 0; }
+  .todo-arrow svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+  .todo-empty { padding: 30px 0; text-align: center; }
+  .todo-empty-icon { color: var(--success); margin-bottom: 8px; display: flex; justify-content: center; }
+  .todo-empty-icon svg { width: 34px; height: 34px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+  .todo-empty-text { font-size: 13px; color: var(--text-secondary); margin-bottom: 14px; }
+
+  /* ==================== 按钮 ==================== */
+  .btn {
+    border: 1px solid var(--primary);
+    background: var(--primary);
+    color: #fff;
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity .2s;
+  }
+
+  .btn:hover { opacity: .88; }
+
+  /* ==================== 快捷入口 ==================== */
+  .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+  .quick-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    cursor: pointer;
+    transition: transform .18s, box-shadow .18s, border-color .18s;
+    background: #fff;
+  }
+
+  .quick-item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+    border-color: var(--primary-light);
+  }
+
+  .quick-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #eef3fa;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+
+  .quick-icon svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; }
+  .quick-icon.orange { background: #fef3e2; color: var(--accent); }
+  .quick-icon.green  { background: #e8f4ec; color: var(--success); }
+  .quick-icon.purple { background: #f0ecf7; color: #722ED1; }
+  .quick-icon.red    { background: #fde2e2; color: var(--danger); }
+
+  .quick-title { font-size: 13px; font-weight: 500; color: var(--text); }
+  .quick-desc { font-size: 11px; color: var(--text-secondary); margin-top: 3px; line-height: 1.4; }
+
+  /* ==================== 时间线 ==================== */
+  .timeline { list-style: none; margin: 0; padding: 0; }
+
+  .timeline-item { display: flex; gap: 10px; padding: 8px 0; position: relative; }
+  .timeline-item + .timeline-item { border-top: 1px solid var(--border-light); }
+
+  .timeline-icon {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eef3fa;
+    color: var(--primary);
+  }
+
+  .timeline-icon svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; }
+  .timeline-icon.red    { background: #fdeeee; color: var(--danger); }
+  .timeline-icon.orange { background: #fdf0e6; color: var(--accent); }
+  .timeline-icon.green  { background: #eef7f0; color: var(--success); }
+  .timeline-icon.gray   { background: #f2f3f5; color: var(--text-secondary); }
+
+  .timeline-content { font-size: 13px; color: var(--text); line-height: 1.5; }
+  .timeline-content.announcement { font-weight: 600; }
+  .timeline-content a { color: var(--primary-light); text-decoration: none; margin-left: 4px; }
+  .timeline-content a:hover { text-decoration: underline; }
+  .timeline-time { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+  /* ==================== 预算进度面板 ==================== */
+  .budget-panel { display: none; }
+  .budget-panel.active { display: block; }
+
+  .budget-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .budget-title { font-size: 16px; font-weight: 600; color: var(--text); }
+  .budget-subtitle { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+
+  .budget-stats { display: flex; gap: 22px; }
+  .budget-stat { text-align: right; }
+
+  .budget-stat-num {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .budget-stat-num.danger { color: var(--danger); }
+  .budget-stat-label { font-size: 11px; color: var(--text-secondary); }
+
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+  .data-table thead th {
+    background: #FAFBFC;
+    color: var(--text-regular);
+    font-weight: 600;
+    font-size: 12px;
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .data-table thead th.center { text-align: center; }
+  .data-table tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-light);
+    height: 48px;
+    color: var(--text);
+  }
+
+  .data-table tbody tr:hover { background: #FAFBFC; }
+  .data-table tbody tr:last-child td { border-bottom: 0; }
+
+  .dept-name { font-weight: 500; }
+  .progress-cell { display: flex; align-items: center; gap: 10px; }
+  .progress-cell .progress-track { flex: 1; margin: 0; height: 14px; border-radius: 7px; }
+  .progress-cell .progress-fill { border-radius: 7px; }
+
+  .progress-text {
+    width: 44px;
+    text-align: right;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .count-text { color: var(--text-regular); font-variant-numeric: tabular-nums; }
+  .status-cell { text-align: center; }
+
+  .status-tag {
+    display: inline-block;
+    padding: 1px 10px;
+    border-radius: 11px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .status-tag.normal   { background: #e8f0fa; color: var(--primary-light); }
+  .status-tag.complete { background: #eef7f0; color: #4e9a33; }
+  .status-tag.low      { background: #fdf0e6; color: #c96a12; }
+  .status-tag.over     { background: #fde2e2; color: #c45656; }
+
+  .budget-legend {
+    display: flex;
+    gap: 20px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-light);
+    font-size: 12px;
+    color: var(--text-secondary);
+    flex-wrap: wrap;
+  }
+
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+  .budget-empty {
+    padding: 60px 0;
+    text-align: center;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .budget-empty svg {
+    width: 46px;
+    height: 46px;
+    stroke: var(--text-placeholder);
+    fill: none;
+    stroke-width: 1.5;
+    margin-bottom: 10px;
+  }
+
+  .budget-empty-text { font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; }
+
+  /* ==================== 响应式 ==================== */
+  @media (max-width: 1280px) {
+    .global-search { width: 150px; }
+  }
+
+  @media (max-width: 1200px) {
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .two-col { grid-template-columns: 1fr; }
+    .global-search { display: none; }
+  }
+
+  @media (max-width: 768px) {
+    .kpi-row { grid-template-columns: 1fr; }
+    .quick-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+
+<body>
+<div class="app-wrapper">
+
+  <!-- ==================== 顶栏 ==================== -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="3" width="8" height="18" rx="2" fill="#1F3A5F"/>
+          <rect x="14" y="3" width="8" height="18" rx="2" fill="#E67E22"/>
+          <rect x="2" y="10" width="20" height="4" fill="#fff" opacity="0.7"/>
+        </svg>
+        BPC
+      </div>
+      <div class="breadcrumb">
+        <span data-i18n="crumb.home"></span>
+        <span class="sep">/</span>
+        <span class="current" id="crumbCurrent"></span>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <input class="global-search" type="text" id="searchInput">
+      <select class="period-select" id="periodSelect">
+        <option value="q1-budget" data-i18n="period.q1Budget"></option>
+        <option value="q1-actual" data-i18n="period.q1Actual"></option>
+        <option value="q2-budget" data-i18n="period.q2Budget"></option>
+        <option value="2025-adj" data-i18n="period.annualAdj"></option>
+      </select>
+      <select class="lang-select" id="langSelect">
+        <option value="zh-CN">简体中文</option>
+        <option value="zh-TW">繁體中文</option>
+        <option value="en-US">English</option>
+      </select>
+      <div class="avatar-wrap">
+        <div class="avatar" data-i18n="user.avatar">张</div>
+        <span class="avatar-name" data-i18n="user.name"></span>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#909399" stroke-width="2">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主体 ==================== -->
+  <div class="app-body">
+
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">B</div>
+        <div>
+          <div class="sidebar-logo-text">BPC</div>
+          <div class="sidebar-logo-sub">v0.1</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav">
+        <div class="nav-item active" data-page="dashboard">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+          <span data-i18n="nav.dashboard"></span>
+        </div>
+        <div class="nav-item" data-page="budget">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
+          <span data-i18n="nav.budget"></span>
+        </div>
+        <div class="nav-item" data-page="approval">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-5"/></svg></span>
+          <span data-i18n="nav.approval"></span>
+        </div>
+        <div class="nav-item" data-page="actual">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 7-7"/><path d="M14 8h6v6"/></svg></span>
+          <span data-i18n="nav.actual"></span>
+        </div>
+        <div class="nav-item" data-page="consolidation">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+          <span data-i18n="nav.consolidation"></span>
+        </div>
+        <div class="nav-item" data-page="masterdata">
+          <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 110-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H21a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg></span>
+          <span data-i18n="nav.masterdata"></span>
+        </div>
+      </nav>
+      <div class="sidebar-footer">v0.1.0 · BPC</div>
+    </aside>
+
+    <!-- 内容区 -->
+    <div class="content-wrap">
+
+      <!-- ==================== 动态页签栏 ==================== -->
+      <div class="page-tabs-bar" id="pageTabsBar"></div>
+
+      <!-- 主内容 -->
+      <main class="main-content" id="pageHost">
+
+      <!-- ==================== 工作台页面 ==================== -->
+      <div id="page-dashboard" class="page-pane">
+
+      <!-- 页面标题 + 角色切换（演示用） -->
+      <div class="page-header">
+        <div class="page-title" data-i18n="page.dashboard"></div>
+        <div class="role-toggle">
+          <span class="role-label" data-i18n="role.demo"></span>
+          <div class="role-group" id="roleGroup">
+            <button class="role-btn active" data-role="approver" data-i18n="role.approver"></button>
+            <button class="role-btn" data-role="submitter" data-i18n="role.submitter"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 主 Tab Bar ==================== -->
+      <div class="main-tabs" id="mainTabs">
+        <button class="main-tab active" data-tab="overview" data-i18n="tab.overview"></button>
+        <button class="main-tab" data-tab="budget" data-i18n="tab.progress"></button>
+      </div>
+
+      <!-- ==================== 概览面板 ==================== -->
+      <div id="panelOverview">
+
+        <!-- KPI 卡片区 -->
+        <section class="kpi-row">
+
+          <!-- 卡 1 -->
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <div class="kpi-label">
+                <span data-i18n="kpi1.label"></span>
+                <small data-i18n="kpi1.desc"></small>
+              </div>
+              <div class="kpi-num">15%</div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:15%;background:#1F3A5F"></div>
+            </div>
+            <div class="kpi-sub" id="kpi1Sub"></div>
+          </div>
+
+          <!-- 卡 2：角色感知 -->
+          <div class="kpi-card is-accent" id="kpiRoleCard">
+            <div class="kpi-head">
+              <div class="kpi-label">
+                <span id="kpiRoleLabel"></span>
+                <small id="kpiRoleDesc"></small>
+              </div>
+              <div class="kpi-num danger" id="kpiRoleNum">5</div>
+            </div>
+            <div class="kpi-sub accent" id="kpiRoleSub"></div>
+          </div>
+
+          <!-- 卡 3 -->
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <div class="kpi-label">
+                <span data-i18n="kpi3.label"></span>
+                <small data-i18n="kpi3.desc"></small>
+              </div>
+              <div class="kpi-num" id="kpiAmount">¥1,280,000.00</div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:62%;background:#2E5282"></div>
+            </div>
+            <div class="kpi-sub" data-i18n="kpi3.sub"></div>
+          </div>
+
+          <!-- 卡 4 -->
+          <div class="kpi-card is-accent">
+            <div class="kpi-head">
+              <div class="kpi-label">
+                <span data-i18n="kpi4.label"></span>
+                <small data-i18n="kpi4.desc"></small>
+              </div>
+              <div class="kpi-num accent" id="kpiWarnNum">2</div>
+            </div>
+            <div style="height:6px"></div>
+            <div class="kpi-sub accent" id="kpiWarnSub"></div>
+          </div>
+
+        </section>
+
+        <!-- 两栏 -->
+        <section class="two-col">
+
+          <!-- 左侧：我的待办 -->
+          <div class="card">
+            <div class="card-title-row">
+              <div class="card-title" data-i18n="todo.title"></div>
+              <span class="card-link" data-i18n="todo.viewAll"></span>
+            </div>
+
+            <div class="todo-tabs" id="todoTabs">
+              <button class="todo-tab active" data-filter="all">
+                <span data-i18n="todo.tab.all"></span><span class="count">(8)</span>
+              </button>
+              <button class="todo-tab" data-filter="approval">
+                <span data-i18n="todo.tab.approval"></span><span class="count">(3)</span>
+              </button>
+              <button class="todo-tab" data-filter="submit">
+                <span data-i18n="todo.tab.submit"></span><span class="count">(4)</span>
+              </button>
+              <button class="todo-tab" data-filter="returned">
+                <span data-i18n="todo.tab.returned"></span><span class="count">(1)</span>
+              </button>
+            </div>
+
+            <div id="todoList"></div>
+          </div>
+
+          <!-- 右侧 -->
+          <div class="right-col">
+
+            <!-- 快捷入口 -->
+            <div class="card">
+              <div class="card-title-row">
+                <div class="card-title" data-i18n="quick.title"></div>
+              </div>
+              <div class="quick-grid">
+                <div class="quick-item">
+                  <div class="quick-icon"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+                  <div class="quick-title" data-i18n="quick.newBudget"></div>
+                  <div class="quick-desc" data-i18n="quick.newBudgetDesc"></div>
+                </div>
+                <div class="quick-item">
+                  <div class="quick-icon orange"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-5"/></svg></div>
+                  <div class="quick-title" data-i18n="quick.approval"></div>
+                  <div class="quick-desc" data-i18n="quick.approvalDesc"></div>
+                </div>
+                <div class="quick-item">
+                  <div class="quick-icon green"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 7-7"/><path d="M14 8h6v6"/></svg></div>
+                  <div class="quick-title" data-i18n="quick.actual"></div>
+                  <div class="quick-desc" data-i18n="quick.actualDesc"></div>
+                </div>
+                <div class="quick-item">
+                  <div class="quick-icon purple"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+                  <div class="quick-title" data-i18n="quick.consolidation"></div>
+                  <div class="quick-desc" data-i18n="quick.consolidationDesc"></div>
+                </div>
+                <div class="quick-item">
+                  <div class="quick-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></div>
+                  <div class="quick-title" data-i18n="quick.masterdata"></div>
+                  <div class="quick-desc" data-i18n="quick.masterdataDesc"></div>
+                </div>
+                <div class="quick-item">
+                  <div class="quick-icon red"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></div>
+                  <div class="quick-title" data-i18n="quick.announce"></div>
+                  <div class="quick-desc" data-i18n="quick.announceDesc"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 最近动态 -->
+            <div class="card">
+              <div class="card-title-row">
+                <div class="card-title" data-i18n="activity.title"></div>
+                <span class="card-link" data-i18n="activity.viewMore"></span>
+              </div>
+              <ul class="timeline" id="activityList"></ul>
+            </div>
+
+          </div><!-- /right-col -->
+        </section>
+
+      </div><!-- /概览面板 -->
+
+      <!-- ==================== 预算进度面板 ==================== -->
+      <div id="panelBudget" class="budget-panel">
+
+        <div class="budget-header">
+          <div>
+            <div class="budget-title" data-i18n="progress.title"></div>
+            <div class="budget-subtitle"><span id="budgetPeriod"></span> · <span data-i18n="progress.subtitle"></span></div>
+          </div>
+          <div class="budget-stats">
+            <div class="budget-stat">
+              <div class="budget-stat-num" id="statCompleted">2</div>
+              <div class="budget-stat-label" data-i18n="progress.stat.completed"></div>
+            </div>
+            <div class="budget-stat">
+              <div class="budget-stat-num" id="statLow">1</div>
+              <div class="budget-stat-label" data-i18n="progress.stat.low"></div>
+            </div>
+            <div class="budget-stat">
+              <div class="budget-stat-num danger" id="statOver">1</div>
+              <div class="budget-stat-label" data-i18n="progress.stat.over"></div>
+            </div>
+          </div>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:180px" data-i18n="progress.col.dept"></th>
+              <th data-i18n="progress.col.progress"></th>
+              <th style="width:150px" data-i18n="progress.col.count"></th>
+              <th style="width:120px" class="center" data-i18n="progress.col.status"></th>
+            </tr>
+          </thead>
+          <tbody id="budgetBody"></tbody>
+        </table>
+
+        <div class="budget-legend">
+          <div class="legend-item"><span class="legend-dot" style="background:#1F3A5F"></span><span data-i18n="legend.normal"></span></div>
+          <div class="legend-item"><span class="legend-dot" style="background:#E67E22"></span><span data-i18n="legend.low"></span></div>
+          <div class="legend-item"><span class="legend-dot" style="background:#F56C6C"></span><span data-i18n="legend.over"></span></div>
+          <div class="legend-item"><span class="legend-dot" style="background:#67C23A"></span><span data-i18n="legend.completed"></span></div>
+        </div>
+
+      </div><!-- /预算进度面板 -->
+
+      </div><!-- /page-dashboard -->
+
+    </main>
+    </div><!-- /content-wrap -->
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ==================== 多语言字典 ====================
+     每条为三元组：[简体中文, 繁體中文, English]
+     索引与 LOCALES 顺序一致，新增语言只需在末尾追加
+  ==================================================== */
+  var LOCALES = ['zh-CN', 'zh-TW', 'en-US'];
+
+  var DICT = {
+    /* 通用 / 顶栏 */
+    'crumb.home':                ['首页', '首頁', 'Home'],
+    'search.placeholder':        ['搜索预算、审批...', '搜尋預算、審批...', 'Search budgets, approvals...'],
+    'user.name':                 ['张经理', '張經理', 'Manager Zhang'],
+    'user.avatar':               ['张', '張', 'Z'],
+    'period.q1Budget':           ['2026 Q1 编制期', '2026 Q1 編製期', '2026 Q1 Planning'],
+    'period.q1Actual':           ['2026 Q1 执行期', '2026 Q1 執行期', '2026 Q1 Actual'],
+    'period.q2Budget':           ['2026 Q2 编制期', '2026 Q2 編製期', '2026 Q2 Planning'],
+    'period.annualAdj':          ['2025 年度调整', '2025 年度調整', '2025 Annual Adjustment'],
+
+    /* 导航 */
+    'nav.dashboard':             ['工作台', '工作台', 'Dashboard'],
+    'nav.budget':                ['预算编制', '預算編製', 'Budget Planning'],
+    'nav.approval':              ['审批中心', '審批中心', 'Approval Center'],
+    'nav.actual':                ['预算 vs 实际', '預算 vs 實際', 'Budget vs Actual'],
+    'nav.consolidation':         ['合并工作台', '合併工作台', 'Consolidation'],
+    'nav.masterdata':            ['主数据管理', '主資料管理', 'Master Data'],
+
+    /* 页面标题（与导航一致） */
+    'page.dashboard':            ['工作台', '工作台', 'Dashboard'],
+    'page.budget':               ['预算编制', '預算編製', 'Budget Planning'],
+    'page.approval':             ['审批中心', '審批中心', 'Approval Center'],
+    'page.actual':               ['预算 vs 实际', '預算 vs 實際', 'Budget vs Actual'],
+    'page.consolidation':        ['合并工作台', '合併工作台', 'Consolidation'],
+    'page.masterdata':           ['主数据管理', '主資料管理', 'Master Data'],
+
+    /* 角色切换 */
+    'role.demo':                 ['KPI 卡 2 演示：', 'KPI 卡 2 演示：', 'KPI Card 2 demo:'],
+    'role.approver':             ['审批者视角', '審批者視角', 'Approver'],
+    'role.submitter':            ['编制者视角', '編製者視角', 'Submitter'],
+
+    /* 页面内 Tab */
+    'tab.overview':              ['概览', '概覽', 'Overview'],
+    'tab.progress':              ['预算进度', '預算進度', 'Budget Progress'],
+
+    /* KPI 卡 */
+    'kpi1.label':                ['2026 Q1 编制期', '2026 Q1 編製期', '2026 Q1 Planning'],
+    'kpi1.desc':                 ['整体进度', '整體進度', 'Overall progress'],
+    'kpi1.sub':                  ['已提交 {a} / {b} 项', '已提交 {a} / {b} 項', '{a} of {b} submitted'],
+    'kpi2.approverLabel':        ['待我审批', '待我審批', 'Pending My Approval'],
+    'kpi2.approverDesc':         ['审批者视角', '審批者視角', 'Approver view'],
+    'kpi2.approverSub':          ['条审批待处理', '條審批待處理', 'approvals pending'],
+    'kpi2.submitterLabel':       ['我的待提交', '我的待提交', 'My Pending Submissions'],
+    'kpi2.submitterDesc':        ['编制者视角', '編製者視角', 'Submitter view'],
+    'kpi2.submitterSub':         ['条预算待提交', '條預算待提交', 'budgets to submit'],
+    'kpi3.label':                ['已提交总额', '已提交總額', 'Total Submitted'],
+    'kpi3.desc':                 ['当前周期累计提交', '當前週期累計提交', 'Cumulative this period'],
+    'kpi3.sub':                  ['¥ 单位 · CNY', '¥ 單位 · CNY', 'Currency: CNY'],
+    'kpi4.label':                ['超预算 / 告警', '超預算 / 告警', 'Over Budget / Alerts'],
+    'kpi4.desc':                 ['需关注条目', '需關注條目', 'Items requiring attention'],
+    'kpi4.sub':                  ['{n} 条需关注，请及时处理', '{n} 條需關注，請及時處理', '{n} items need attention'],
+    'kpi4.subNone':              ['暂无告警', '暫無告警', 'No alerts'],
+
+    /* 待办 */
+    'todo.title':                ['我的待办', '我的待辦', 'My To-Dos'],
+    'todo.viewAll':              ['查看全部 →', '查看全部 →', 'View all →'],
+    'todo.tab.all':              ['全部', '全部', 'All'],
+    'todo.tab.approval':         ['待审批', '待審批', 'To Approve'],
+    'todo.tab.submit':           ['待提交', '待提交', 'To Submit'],
+    'todo.tab.returned':         ['被退回', '被退回', 'Returned'],
+    'todo.badge.urgent':         ['紧急', '緊急', 'Urgent'],
+    'todo.badge.returned':       ['退回', '退回', 'Returned'],
+    'todo.badge.approval':       ['审批', '審批', 'Approval'],
+    'todo.badge.submit':         ['编制', '編製', 'Submit'],
+    'todo.empty':                ['暂无待办，干得漂亮！', '暫無待辦，幹得漂亮！', 'No pending items. Nice work!'],
+    'todo.emptyAction':          ['去新建预算表', '去新建預算表', 'Create budget sheet'],
+
+    /* 待办数据 */
+    'todo.t1':                   ['张部门年度预算', '張部門年度預算', 'Annual budget for Zhang Dept'],
+    'todo.t2':                   ['营销部 Q1 预算调整', '營銷部 Q1 預算調整', 'Marketing Q1 budget revision'],
+    'todo.t3':                   ['IT 资本支出计划', 'IT 資本支出計劃', 'IT capital expenditure plan'],
+    'todo.t4':                   ['研发部门研发投入', '研發部門研發投入', 'R&D investment plan'],
+    'todo.t5':                   ['市场部年度推广预算', '市場部年度推廣預算', 'Marketing annual promotion budget'],
+    'todo.t6':                   ['行政部办公费用预算', '行政部辦公費用預算', 'Admin office expense budget'],
+    'todo.t7':                   ['财务部折旧预算', '財務部折舊預算', 'Finance depreciation budget'],
+    'todo.t8':                   ['人力资源招聘预算', '人力資源招聘預算', 'HR recruitment budget'],
+
+    /* 部门 */
+    'dept.sales':                ['销售部', '銷售部', 'Sales'],
+    'dept.marketing':            ['市场部', '市場部', 'Marketing'],
+    'dept.it':                   ['IT 部', 'IT 部', 'IT'],
+    'dept.rd':                   ['研发部', '研發部', 'R&D'],
+    'dept.product':              ['产品部', '產品部', 'Product'],
+    'dept.ops':                  ['运营部', '運營部', 'Operations'],
+    'dept.consolidation':        ['财务合并部', '財務合併部', 'Financial Consolidation'],
+    'dept.hr':                   ['HR 部', 'HR 部', 'HR'],
+    'dept.budget':               ['预算部', '預算部', 'Budget Dept'],
+    'dept.admin':                ['行政部', '行政部', 'Admin'],
+    'dept.finance':              ['财务部', '財務部', 'Finance'],
+
+    /* 相对时间 */
+    'time.15m':                  ['15 分钟前', '15 分鐘前', '15 minutes ago'],
+    'time.2h':                   ['2 小时前', '2 小時前', '2 hours ago'],
+    'time.yesterday1623':        ['昨天 16:23', '昨天 16:23', 'Yesterday 16:23'],
+    'time.2d':                   ['2 天前', '2 天前', '2 days ago'],
+    'time.3d':                   ['3 天前', '3 天前', '3 days ago'],
+    'time.4d':                   ['4 天前', '4 天前', '4 days ago'],
+    'time.5d':                   ['5 天前', '5 天前', '5 days ago'],
+    'time.6d':                   ['6 天前', '6 天前', '6 days ago'],
+    'time.1w':                   ['1 周前', '1 週前', '1 week ago'],
+    'time.yesterday':            ['昨天', '昨天', 'Yesterday'],
+    'time.yesterday1745':        ['昨天 17:45', '昨天 17:45', 'Yesterday 17:45'],
+
+    /* 快捷入口 */
+    'quick.title':               ['快捷操作', '快捷操作', 'Quick Actions'],
+    'quick.newBudget':           ['新建预算表', '新建預算表', 'New Budget Sheet'],
+    'quick.newBudgetDesc':       ['创建新的预算编制单', '建立新的預算編製單', 'Create a new budget sheet'],
+    'quick.approval':            ['审批中心', '審批中心', 'Approval Center'],
+    'quick.approvalDesc':        ['处理待审批项', '處理待審批項', 'Process pending approvals'],
+    'quick.actual':              ['预算 vs 实际', '預算 vs 實際', 'Budget vs Actual'],
+    'quick.actualDesc':          ['执行偏差分析', '執行偏差分析', 'Variance analysis'],
+    'quick.consolidation':       ['合并工作台', '合併工作台', 'Consolidation'],
+    'quick.consolidationDesc':   ['财务合并与抵消', '財務合併與抵銷', 'Financial consolidation'],
+    'quick.masterdata':          ['主数据管理', '主資料管理', 'Master Data'],
+    'quick.masterdataDesc':      ['维度、版本、组织维护', '維度、版本、組織維護', 'Dimensions, versions, org'],
+    'quick.announce':            ['系统公告', '系統公告', 'Announcements'],
+    'quick.announceDesc':        ['重要通知与更新', '重要通知與更新', 'Important notices'],
+
+    /* 最近动态 */
+    'activity.title':            ['最近动态', '最近動態', 'Recent Activity'],
+    'activity.viewMore':         ['查看更多', '查看更多', 'View more'],
+    'activity.a1':               ['你审批通过了「销售部 Q1 预算」', '你審批通過了「銷售部 Q1 預算」', 'You approved "Sales Q1 Budget"'],
+    'activity.a2':               ['「产品部年度预算」被退回，请修改', '「產品部年度預算」被退回，請修改', '"Product annual budget" was returned'],
+    'activity.a3':               ['【系统公告】2026 Q1 编制截止日期延长 3 天', '【系統公告】2026 Q1 編製截止日期延長 3 天', '[Announcement] 2026 Q1 deadline extended by 3 days'],
+    'activity.a4':               ['你已提交「财务部 2026 Q1 预算」', '你已提交「財務部 2026 Q1 預算」', 'You submitted "Finance 2026 Q1 Budget"'],
+    'activity.a5':               ['周期已切换至 2026 Q1 编制期', '週期已切換至 2026 Q1 編製期', 'Period switched to 2026 Q1 Planning'],
+    'activity.readMore':         ['查看全文 →', '查看全文 →', 'Read more →'],
+
+    /* 预算进度 */
+    'progress.title':            ['预算进度', '預算進度', 'Budget Progress'],
+    'progress.subtitle':         ['各部门编制完成情况', '各部門編製完成情況', 'Completion by department'],
+    'progress.stat.completed':   ['已完成', '已完成', 'Completed'],
+    'progress.stat.low':         ['进度偏低', '進度偏低', 'Behind'],
+    'progress.stat.over':        ['超预算', '超預算', 'Over Budget'],
+    'progress.col.dept':         ['部门', '部門', 'Department'],
+    'progress.col.progress':     ['进度', '進度', 'Progress'],
+    'progress.col.count':        ['已提交 / 应提交', '已提交 / 應提交', 'Submitted / Required'],
+    'progress.col.status':       ['状态', '狀態', 'Status'],
+    'status.normal':             ['正常', '正常', 'Normal'],
+    'status.completed':          ['已完成', '已完成', 'Completed'],
+    'status.low':                ['进度偏低', '進度偏低', 'Behind'],
+    'status.overBudget':         ['超预算', '超預算', 'Over Budget'],
+    'legend.normal':             ['正常 · 深蓝', '正常 · 深藍', 'Normal · Navy'],
+    'legend.low':                ['进度偏低 · 橙', '進度偏低 · 橙', 'Behind · Orange'],
+    'legend.over':               ['超预算 · 红', '超預算 · 紅', 'Over Budget · Red'],
+    'legend.completed':          ['已完成 · 深绿', '已完成 · 深綠', 'Completed · Green'],
+    'progress.empty':            ['暂无可展示的部门预算进度', '暫無可展示的部門預算進度', 'No department budget progress'],
+    'progress.emptyAction':      ['返回概览', '返回概覽', 'Back to Overview'],
+
+    /* 占位页 */
+    'placeholder.desc':          ['该模块功能将在后续迭代中实现', '該模組功能將在後續迭代中實現', 'This module will be implemented in a later iteration'],
+    'placeholder.hint':          ['占位页面 · 仅用于演示页签导航', '佔位頁面 · 僅用於演示頁籤導航', 'Placeholder · for tab navigation demo only'],
+
+    /* 页签 */
+    'tab.close':                 ['关闭', '關閉', 'Close']
+  };
+
+  /* ==================== 数据 ==================== */
+  var TODOS = [
+    { id: 1, type: 'approval', urgent: true,  titleKey: 'todo.t1', deptKey: 'dept.budget',    timeKey: 'time.2h' },
+    { id: 2, type: 'approval', urgent: false, titleKey: 'todo.t2', deptKey: 'dept.marketing', timeKey: 'time.yesterday1623' },
+    { id: 3, type: 'approval', urgent: false, titleKey: 'todo.t3', deptKey: 'dept.it',        timeKey: 'time.2d' },
+    { id: 4, type: 'returned', urgent: false, titleKey: 'todo.t4', deptKey: 'dept.rd',        timeKey: 'time.3d' },
+    { id: 5, type: 'submit',   urgent: false, titleKey: 'todo.t5', deptKey: 'dept.marketing', timeKey: 'time.4d' },
+    { id: 6, type: 'submit',   urgent: false, titleKey: 'todo.t6', deptKey: 'dept.admin',     timeKey: 'time.5d' },
+    { id: 7, type: 'submit',   urgent: false, titleKey: 'todo.t7', deptKey: 'dept.finance',   timeKey: 'time.6d' },
+    { id: 8, type: 'submit',   urgent: false, titleKey: 'todo.t8', deptKey: 'dept.hr',        timeKey: 'time.1w' }
+  ];
+
+  var DEPARTMENTS = [
+    { nameKey: 'dept.sales',         progress: 78,  submitted: 14, total: 18, status: 'normal' },
+    { nameKey: 'dept.marketing',     progress: 52,  submitted: 11, total: 21, status: 'normal' },
+    { nameKey: 'dept.it',            progress: 100, submitted: 8,  total: 8,  status: 'completed' },
+    { nameKey: 'dept.rd',            progress: 33,  submitted: 6,  total: 18, status: 'low' },
+    { nameKey: 'dept.product',       progress: 60,  submitted: 9,  total: 15, status: 'normal' },
+    { nameKey: 'dept.ops',           progress: 95,  submitted: 17, total: 18, status: 'normal' },
+    { nameKey: 'dept.consolidation', progress: 28,  submitted: 3,  total: 11, status: 'overBudget' },
+    { nameKey: 'dept.hr',            progress: 100, submitted: 5,  total: 5,  status: 'completed' }
+  ];
+
+  var ACTIVITIES = [
+    { type: 'approve',  iconClass: '',       contentKey: 'activity.a1', timeKey: 'time.15m',          link: false },
+    { type: 'reject',   iconClass: 'red',    contentKey: 'activity.a2', timeKey: 'time.2h',           link: false },
+    { type: 'announce', iconClass: 'orange', contentKey: 'activity.a3', timeKey: 'time.yesterday',    link: true },
+    { type: 'submit',   iconClass: 'green',  contentKey: 'activity.a4', timeKey: 'time.yesterday1745', link: false },
+    { type: 'switch',   iconClass: 'gray',   contentKey: 'activity.a5', timeKey: 'time.3d',           link: false }
+  ];
+
+  var ROLE_KPI = {
+    approver:  { labelKey: 'kpi2.approverLabel', descKey: 'kpi2.approverDesc', subKey: 'kpi2.approverSub', count: 5, numClass: 'kpi-num danger', subClass: 'kpi-sub accent', cardAccent: true },
+    submitter: { labelKey: 'kpi2.submitterLabel', descKey: 'kpi2.submitterDesc', subKey: 'kpi2.submitterSub', count: 3, numClass: 'kpi-num', subClass: 'kpi-sub', cardAccent: false }
+  };
+
+  var STATUS_COLOR = {
+    normal: '#1F3A5F',
+    completed: '#67C23A',
+    low: '#E67E22',
+    overBudget: '#F56C6C'
+  };
+
+  var STATUS_TEXT_KEY = {
+    normal: 'status.normal',
+    completed: 'status.completed',
+    low: 'status.low',
+    overBudget: 'status.overBudget'
+  };
+
+  var STATUS_CLASS = {
+    normal: 'normal',
+    completed: 'complete',
+    low: 'low',
+    overBudget: 'over'
+  };
+
+  /* ==================== 图标 ==================== */
+  var ICONS = {
+    warn:  '<svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>',
+    check: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-5"/></svg>',
+    edit:  '<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+    ret:   '<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-4"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>',
+    bell:  '<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>',
+    refresh: '<svg viewBox="0 0 24 24"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0115-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 01-15 6.7L3 16"/></svg>',
+    close: '<svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+    folder: '<svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>'
+  };
+
+  var PAGE_ICONS = {
+    budget: '<svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+    approval: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-5"/></svg>',
+    actual: '<svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 7-7"/><path d="M14 8h6v6"/></svg>',
+    consolidation: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+    masterdata: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 110-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H21a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg>'
+  };
+
+  /* ==================== 状态 ==================== */
+  var currentLocale = 'zh-CN';
+  var currentFilter = 'all';
+  var currentRole = 'approver';
+
+  /* 页签：工作台常驻不可关闭 */
+  var tabs = [{ key: 'dashboard', closable: false }];
+  var activePage = 'dashboard';
+
+  /* ==================== i18n 核心 ==================== */
+  function t(key) {
+    var entry = DICT[key];
+
+    if (!entry) return key;
+
+    var idx = LOCALES.indexOf(currentLocale);
+
+    return entry[idx >= 0 ? idx : 0];
+  }
+
+  function tpl(key, vars) {
+    var str = t(key);
+
+    Object.keys(vars).forEach(function (k) {
+      str = str.replace('{' + k + '}', vars[k]);
+    });
+
+    return str;
+  }
+
+  /* 更新所有带 data-i18n 的静态节点 */
+  function applyStaticText() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (el) {
+      el.textContent = t(el.dataset.i18n);
+    });
+  }
+
+  /* ==================== 渲染：页签 ==================== */
+  function renderTabs() {
+    var bar = document.getElementById('pageTabsBar');
+
+    bar.innerHTML = tabs.map(function (tab) {
+      return '<div class="page-tab' + (tab.key === activePage ? ' active' : '') +
+        '" data-page="' + tab.key + '">' +
+        '<span>' + t('page.' + tab.key) + '</span>' +
+        (tab.closable
+          ? '<button class="page-tab-close" data-close="' + tab.key +
+            '" title="' + t('tab.close') + '">' + ICONS.close + '</button>'
+          : '') +
+      '</div>';
+    }).join('');
+  }
+
+  /* ==================== 渲染：占位页 ==================== */
+  function ensurePage(key) {
+    if (document.getElementById('page-' + key)) return;
+
+    var div = document.createElement('div');
+
+    div.id = 'page-' + key;
+    div.className = 'page-pane';
+    div.innerHTML =
+      '<div class="placeholder-page">' +
+        (PAGE_ICONS[key] || '') +
+        '<div class="placeholder-title" data-i18n="page.' + key + '"></div>' +
+        '<div class="placeholder-desc" data-i18n="placeholder.desc"></div>' +
+        '<div class="placeholder-hint" data-i18n="placeholder.hint"></div>' +
+      '</div>';
+
+    document.getElementById('pageHost').appendChild(div);
+    applyStaticText();
+  }
+
+  function renderPage() {
+    Object.keys(PAGE_ICONS).concat(['dashboard']).forEach(function (key) {
+      var el = document.getElementById('page-' + key);
+      if (el) el.style.display = key === activePage ? '' : 'none';
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('.nav-item'), function (nav) {
+      nav.classList.toggle('active', nav.dataset.page === activePage);
+    });
+
+    document.getElementById('crumbCurrent').textContent = t('page.' + activePage);
+  }
+
+  /* ==================== 渲染：KPI ==================== */
+  function renderKpi() {
+    var k = ROLE_KPI[currentRole];
+    var num = document.getElementById('kpiRoleNum');
+
+    document.getElementById('kpiRoleLabel').textContent = t(k.labelKey);
+    document.getElementById('kpiRoleDesc').textContent = t(k.descKey);
+    document.getElementById('kpiRoleSub').textContent = t(k.subKey);
+    document.getElementById('kpiRoleSub').className = k.subClass;
+
+    num.textContent = k.count;
+    num.className = k.numClass;
+
+    document.getElementById('kpiRoleCard').className = 'kpi-card' + (k.cardAccent ? ' is-accent' : '');
+
+    // 卡 1 副标题含占位数字，需走模板替换
+    document.getElementById('kpi1Sub').textContent = tpl('kpi1.sub', { a: 12, b: 80 });
+
+    var warnNum = Number(document.getElementById('kpiWarnNum').textContent) || 0;
+
+    document.getElementById('kpiWarnSub').textContent = warnNum > 0 ? tpl('kpi4.sub', { n: warnNum }) : t('kpi4.subNone');
+  }
+
+  /* ==================== 渲染：待办 ==================== */
+  function badgeFor(item) {
+    if (item.urgent) return '<span class="badge urgent">' + t('todo.badge.urgent') + '</span>';
+    if (item.type === 'returned') return '<span class="badge ret">' + t('todo.badge.returned') + '</span>';
+    if (item.type === 'approval') return '<span class="badge appr">' + t('todo.badge.approval') + '</span>';
+    return '<span class="badge sub">' + t('todo.badge.submit') + '</span>';
+  }
+
+  function iconFor(item) {
+    if (item.urgent) return { cls: 'warn', svg: ICONS.warn };
+    if (item.type === 'approval') return { cls: '', svg: ICONS.check };
+    if (item.type === 'returned') return { cls: 'ret', svg: ICONS.ret };
+    return { cls: 'sub', svg: ICONS.edit };
+  }
+
+  function renderTodos() {
+    var list = document.getElementById('todoList');
+
+    var items = TODOS.filter(function (item) {
+      return currentFilter === 'all' || item.type === currentFilter;
+    });
+
+    if (items.length === 0) {
+      list.innerHTML =
+        '<div class="todo-empty">' +
+          '<div class="todo-empty-icon">' + ICONS.check + '</div>' +
+          '<div class="todo-empty-text">' + t('todo.empty') + '</div>' +
+          '<button class="btn">' + t('todo.emptyAction') + '</button>' +
+        '</div>';
+      return;
+    }
+
+    list.innerHTML = items.map(function (item) {
+      var s = iconFor(item);
+
+      return '<div class="todo-item' + (item.urgent ? ' urgent' : '') + '">' +
+        '<div class="todo-icon ' + s.cls + '">' + s.svg + '</div>' +
+        '<div class="todo-body">' +
+          '<div class="todo-title">' + badgeFor(item) + '<span>' + t(item.titleKey) + '</span></div>' +
+          '<div class="todo-meta">' + t(item.deptKey) +
+            '<span class="dot">·</span>' + t(item.timeKey) +
+          '</div>' +
+        '</div>' +
+        '<span class="todo-arrow">' + ICONS.arrow + '</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  /* ==================== 渲染：最近动态 ==================== */
+  function activityIcon(type) {
+    if (type === 'approve') return ICONS.check;
+    if (type === 'reject') return ICONS.warn;
+    if (type === 'announce') return ICONS.bell;
+    if (type === 'submit') return ICONS.edit;
+    return ICONS.refresh;
+  }
+
+  function renderActivities() {
+    document.getElementById('activityList').innerHTML = ACTIVITIES.map(function (act) {
+      return '<li class="timeline-item">' +
+        '<div class="timeline-icon ' + act.iconClass + '">' + activityIcon(act.type) + '</div>' +
+        '<div>' +
+          '<div class="timeline-content' + (act.type === 'announce' ? ' announcement' : '') + '">' +
+            '<span>' + t(act.contentKey) + '</span>' +
+            (act.link ? '<a href="#">' + t('activity.readMore') + '</a>' : '') +
+          '</div>' +
+          '<div class="timeline-time">' + t(act.timeKey) + '</div>' +
+        '</div>' +
+      '</li>';
+    }).join('');
+  }
+
+  /* ==================== 渲染：预算进度 ==================== */
+  function renderBudget() {
+    document.getElementById('budgetBody').innerHTML = DEPARTMENTS.map(function (dept) {
+      var color = STATUS_COLOR[dept.status];
+
+      return '<tr>' +
+        '<td class="dept-name">' + t(dept.nameKey) + '</td>' +
+        '<td>' +
+          '<div class="progress-cell">' +
+            '<div class="progress-track"><div class="progress-fill" style="width:' +
+              dept.progress + '%;background:' + color + '"></div></div>' +
+            '<span class="progress-text" style="color:' + color + '">' + dept.progress + '%</span>' +
+          '</div>' +
+        '</td>' +
+        '<td class="count-text">' + dept.submitted + ' / ' + dept.total + '</td>' +
+        '<td class="status-cell"><span class="status-tag ' + STATUS_CLASS[dept.status] + '">' +
+          t(STATUS_TEXT_KEY[dept.status]) +
+        '</span></td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  /* ==================== 渲染：周期文案 ==================== */
+  function renderPeriods() {
+    var select = document.getElementById('periodSelect');
+
+    Array.prototype.forEach.call(select.options, function (opt) {
+      var keyMap = {
+        'q1-budget': 'period.q1Budget',
+        'q1-actual': 'period.q1Actual',
+        'q2-budget': 'period.q2Budget',
+        '2025-adj': 'period.annualAdj'
+      };
+
+      opt.textContent = t(keyMap[opt.value]);
+    });
+
+    // 预算进度副标题中的周期名联动
+    var keyMap2 = {
+      'q1-budget': 'period.q1Budget',
+      'q1-actual': 'period.q1Actual',
+      'q2-budget': 'period.q2Budget',
+      '2025-adj': 'period.annualAdj'
+    };
+
+    document.getElementById('budgetPeriod').textContent = t(keyMap2[select.value]);
+  }
+
+  /* ==================== 全量重渲染（语言切换时调用） ==================== */
+  function renderAll() {
+    applyStaticText();
+
+    document.documentElement.lang = currentLocale;
+    document.getElementById('searchInput').placeholder = t('search.placeholder');
+
+    renderPeriods();
+    renderTabs();
+    renderPage();
+    renderKpi();
+    renderTodos();
+    renderActivities();
+    renderBudget();
+  }
+
+  /* ==================== 页签交互 ==================== */
+  function openPage(key) {
+    if (!document.getElementById('page-' + key) && key !== 'dashboard' && !PAGE_ICONS[key]) return;
+
+    if (!tabs.some(function (tab) { return tab.key === key; })) {
+      tabs.push({ key: key, closable: true });
+    }
+
+    activePage = key;
+    ensurePage(key);
+    renderTabs();
+    renderPage();
+  }
+
+  function closeTab(key) {
+    var idx = -1;
+
+    for (var i = 0; i < tabs.length; i += 1) {
+      if (tabs[i].key === key) { idx = i; break; }
+    }
+
+    if (idx < 0 || !tabs[idx].closable) return;
+
+    tabs.splice(idx, 1);
+
+    if (activePage === key) {
+      activePage = tabs[Math.min(idx, tabs.length - 1)].key;
+      renderPage();
+    }
+
+    renderTabs();
+  }
+
+  /* ==================== 事件绑定 ==================== */
+  // 语言切换
+  document.getElementById('langSelect').addEventListener('change', function () {
+    currentLocale = this.value;
+    renderAll();
+  });
+
+  // 侧边栏
+  document.getElementById('sidebarNav').addEventListener('click', function (e) {
+    var item = e.target.closest('.nav-item');
+    if (item) openPage(item.dataset.page);
+  });
+
+  // 页签
+  document.getElementById('pageTabsBar').addEventListener('click', function (e) {
+    var closeBtn = e.target.closest('.page-tab-close');
+
+    if (closeBtn) {
+      e.stopPropagation();
+      closeTab(closeBtn.dataset.close);
+      return;
+    }
+
+    var tab = e.target.closest('.page-tab');
+    if (tab) openPage(tab.dataset.page);
+  });
+
+  // 主 Tab
+  document.getElementById('mainTabs').addEventListener('click', function (e) {
+    var btn = e.target.closest('.main-tab');
+    if (!btn) return;
+
+    var tab = btn.dataset.tab;
+
+    Array.prototype.forEach.call(this.querySelectorAll('.main-tab'), function (b) {
+      b.classList.toggle('active', b === btn);
+    });
+
+    document.getElementById('panelOverview').style.display = tab === 'overview' ? '' : 'none';
+    document.getElementById('panelBudget').classList.toggle('active', tab === 'budget');
+  });
+
+  // 待办 Tab
+  document.getElementById('todoTabs').addEventListener('click', function (e) {
+    var btn = e.target.closest('.todo-tab');
+    if (!btn) return;
+
+    currentFilter = btn.dataset.filter;
+
+    Array.prototype.forEach.call(this.querySelectorAll('.todo-tab'), function (b) {
+      b.classList.toggle('active', b === btn);
+    });
+
+    renderTodos();
+  });
+
+  // 角色切换
+  document.getElementById('roleGroup').addEventListener('click', function (e) {
+    var btn = e.target.closest('.role-btn');
+    if (!btn) return;
+
+    currentRole = btn.dataset.role;
+
+    Array.prototype.forEach.call(this.querySelectorAll('.role-btn'), function (b) {
+      b.classList.toggle('active', b === btn);
+    });
+
+    renderKpi();
+  });
+
+  // 周期联动
+  document.getElementById('periodSelect').addEventListener('change', function () {
+    var keyMap = {
+      'q1-budget': 'period.q1Budget',
+      'q1-actual': 'period.q1Actual',
+      'q2-budget': 'period.q2Budget',
+      '2025-adj': 'period.annualAdj'
+    };
+
+    document.getElementById('budgetPeriod').textContent = t(keyMap[this.value]);
+  });
+
+  /* ==================== 初始化 ==================== */
+  document.getElementById('langSelect').value = currentLocale;
+  renderAll();
+})();
+</script>
+</body>
+</html>

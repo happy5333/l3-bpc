@@ -14,7 +14,7 @@ const BASE_ENV = {
   JWT_SECRET: 'x'.repeat(32),
 };
 
-// 生产环境的必填项（SPEC-002 §6）：漏任一项都应启动失败
+// 生产环境的必填项（L3-BPC-SPEC-002 §6）：漏任一项都应启动失败
 const PRODUCTION_ENV = {
   NODE_ENV: 'production',
   ALLOWED_ORIGINS: 'https://app.example.com',
