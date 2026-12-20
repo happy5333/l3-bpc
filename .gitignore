@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+# 开发环境 mock 邮件投递目录（含重置链接，禁止入库）
+server/var/
