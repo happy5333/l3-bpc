@@ -33,6 +33,27 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.coerce.number().int().positive().default(900),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(1),
   TOKEN_CLEANUP_INTERVAL_MINUTES: z.coerce.number().int().positive().default(60),
+  PASSWORD_FORGOT_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(5),
+  PASSWORD_FORGOT_WINDOW_MINUTES: z.coerce.number().int().positive().default(60),
+  PASSWORD_RESET_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
+  PASSWORD_RESET_WINDOW_MINUTES: z.coerce.number().int().positive().default(15),
+  PASSWORD_RESET_TOKEN_TTL_MINUTES: z.coerce.number().int().positive().default(30),
+  PASSWORD_RESET_EMAIL_COOLDOWN_SECONDS: z.coerce.number().int().positive().default(60),
+  FRONTEND_BASE_URL: z
+    .string()
+    .default('http://localhost:5173')
+    .transform((value) => value.trim().replace(/\/+$/, '')),
+  MAIL_PROVIDER: z.enum(['mock', 'smtp']).default('mock'),
+  MAIL_MOCK_DIR: z.string().default('./var/mail-outbox'),
+  MAIL_FROM: z.string().default('no-reply@bpc.local'),
+  SMTP_HOST: z.string().default(''),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+  SMTP_SECURE: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+  SMTP_USER: z.string().default(''),
+  SMTP_PASSWORD: z.string().default(''),
 });
 
 // 生产环境不允许静默依赖开发默认值：漏配 ALLOWED_ORIGINS 会退回 localhost 白名单，
@@ -59,6 +80,39 @@ function checkProductionExplicit(value, ctx) {
       code: z.ZodIssueCode.custom,
       path: ['TRUST_PROXY_HOPS'],
       message: '生产环境必须显式配置 TRUST_PROXY_HOPS，无反向代理时显式填 0',
+    });
+  }
+
+  // 找回密码：生产环境不允许静默使用 mock 通道，且带令牌的链接必须走 https
+  if (value.MAIL_PROVIDER !== 'smtp') {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['MAIL_PROVIDER'],
+      message: '生产环境 MAIL_PROVIDER 必须为 smtp',
+    });
+  }
+
+  for (const key of ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD']) {
+    if (!process.env[key]?.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: [key],
+        message: `生产环境必须显式配置 ${key}`,
+      });
+    }
+  }
+
+  if (!process.env.FRONTEND_BASE_URL?.trim()) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['FRONTEND_BASE_URL'],
+      message: '生产环境必须显式配置 FRONTEND_BASE_URL',
+    });
+  } else if (!value.FRONTEND_BASE_URL.startsWith('https://')) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['FRONTEND_BASE_URL'],
+      message: '生产环境 FRONTEND_BASE_URL 必须使用 https',
     });
   }
 }

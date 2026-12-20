@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
-import { createTokenSigner, generateRefreshToken, hashRefreshToken } from '../src/utils/token.js';
+import { createTokenSigner, generateRefreshToken, hashRefreshToken, generatePasswordResetToken, hashPasswordResetToken } from '../src/utils/token.js';
 
 const secret = 'test_secret_at_least_32_characters_long';
 const expiresIn = 900;
@@ -51,4 +51,22 @@ test('refresh token 随机生成且哈希稳定、不可逆', () => {
   assert.equal(hashRefreshToken(first), hashRefreshToken(first));
   assert.match(hashRefreshToken(first), /^[0-9a-f]{64}$/);
   assert.notEqual(hashRefreshToken(first), first);
+});
+
+test('T-1：重置令牌为 32 字节随机值，两次生成不同', () => {
+  const first = generatePasswordResetToken();
+  const second = generatePasswordResetToken();
+
+  assert.notEqual(first, second);
+  assert.equal(Buffer.from(first, 'base64url').length, 32);
+  assert.match(first, /^[A-Za-z0-9_-]{43}$/);
+});
+
+test('T-1：重置令牌摘要为 64 位小写十六进制且与明文不同', () => {
+  const token = generatePasswordResetToken();
+  const digest = hashPasswordResetToken(token);
+
+  assert.match(digest, /^[0-9a-f]{64}$/);
+  assert.notEqual(digest, token);
+  assert.equal(digest, hashPasswordResetToken(token));
 });

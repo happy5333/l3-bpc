@@ -12,11 +12,19 @@ import * as dimensionRepository from './repositories/business-dimension.reposito
 import * as roleDimensionRuleRepository from './repositories/role-dimension-rule.repository.js';
 import * as systemParamRepository from './repositories/system-param.repository.js';
 import * as tenantRepository from './repositories/tenant.repository.js';
+import * as passwordResetTokenRepository from './repositories/password-reset-token.repository.js';
 import { withTransaction } from './db/pool.js';
 import { hashPassword, verifyPassword } from './utils/password.js';
-import { createTokenSigner, generateRefreshToken, hashRefreshToken } from './utils/token.js';
+import {
+  createTokenSigner,
+  generateRefreshToken,
+  hashRefreshToken,
+  generatePasswordResetToken,
+  hashPasswordResetToken,
+} from './utils/token.js';
 import { logger } from './utils/logger.js';
 import { env } from './config/env.js';
+import { createMailer } from './clients/mailer/index.js';
 import { createAuthService } from './services/auth.service.js';
 import { createAuditService } from './services/audit.service.js';
 import { createConfigService } from './services/config.service.js';
@@ -24,6 +32,7 @@ import { createEntitlementService } from './services/entitlement.service.js';
 import { createLifecycleEventService } from './services/lifecycle-event.service.js';
 import { createPermissionService } from './services/permission.service.js';
 import { createProfileService } from './services/profile.service.js';
+import { createPasswordResetService } from './services/password-reset.service.js';
 import { createSystemUserService } from './services/system/user.service.js';
 import { createSystemRoleService } from './services/system/role.service.js';
 import { createSystemOrganizationService } from './services/system/organization.service.js';
@@ -57,6 +66,34 @@ export const authService = createAuthService({
   expiresIn: env.JWT_EXPIRES_IN,
   refreshTokenTtlDays: env.REFRESH_TOKEN_TTL_DAYS,
   auditService,
+});
+
+const mailer = createMailer({
+  provider: env.MAIL_PROVIDER,
+  from: env.MAIL_FROM,
+  mockDir: env.MAIL_MOCK_DIR,
+  smtp: {
+    host: env.SMTP_HOST,
+    port: env.SMTP_PORT,
+    secure: env.SMTP_SECURE,
+    user: env.SMTP_USER,
+    password: env.SMTP_PASSWORD,
+  },
+});
+
+export const passwordResetService = createPasswordResetService({
+  userRepository,
+  refreshTokenRepository,
+  passwordResetTokenRepository,
+  withTransaction,
+  hashPassword,
+  generatePasswordResetToken,
+  hashPasswordResetToken,
+  mailer,
+  auditService,
+  logger,
+  frontendBaseUrl: env.FRONTEND_BASE_URL,
+  tokenTtlMinutes: env.PASSWORD_RESET_TOKEN_TTL_MINUTES,
 });
 
 export const permissionService = createPermissionService({
@@ -148,4 +185,5 @@ export const repositories = {
   roleDimensionRuleRepository,
   systemParamRepository,
   tenantRepository,
+  passwordResetTokenRepository,
 };

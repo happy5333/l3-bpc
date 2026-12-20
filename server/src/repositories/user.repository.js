@@ -265,6 +265,16 @@ export async function updatePasswordHash({ tenantId, id, passwordHash }, connect
   return result.affectedRows;
 }
 
+// 找回密码链路（无租户上下文，按主键更新），同时递增 token_version 令旧 access token 立即失效
+export async function resetPassword({ id, passwordHash }, connection) {
+  const [result] = await executor(connection).execute(
+    'UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE id = ?',
+    [passwordHash, id],
+  );
+
+  return result.affectedRows;
+}
+
 export async function countByOrganization(tenantId, organizationId, connection) {
   const [rows] = await executor(connection).execute(
     'SELECT COUNT(*) AS total FROM users WHERE tenant_id = ? AND organization_id = ?',

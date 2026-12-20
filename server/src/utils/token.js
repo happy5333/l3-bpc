@@ -26,3 +26,12 @@ export function generateRefreshToken() {
 export function hashRefreshToken(token) {
   return createHash('sha256').update(token).digest('hex');
 }
+
+// 找回密码的一次性链接令牌：与 refresh token 同强度、同摘要口径，DB 只存摘要
+export function generatePasswordResetToken() {
+  return randomBytes(32).toString('base64url');
+}
+
+export function hashPasswordResetToken(token) {
+  return createHash('sha256').update(token).digest('hex');
+}
