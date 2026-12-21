@@ -1,13 +1,53 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
+
+// 本文件只断言导航结果。页面组件体量大（本机单文件转换耗时远超用例超时），
+// 且守卫放行后会调用 /auth/me 拉取资料，这些都与守卫逻辑无关，统一用桩隔离。
+vi.mock('@/views/layout/DashboardLayout.vue', () => ({
+  default: { name: 'DashboardLayoutStub', render: () => null },
+}));
+vi.mock('@/views/DashboardView.vue', () => ({
+  default: { name: 'DashboardViewStub', render: () => null },
+}));
+vi.mock('@/views/LoginView.vue', () => ({
+  default: { name: 'LoginViewStub', render: () => null },
+}));
+vi.mock('@/views/ForgotPasswordView.vue', () => ({
+  default: { name: 'ForgotPasswordViewStub', render: () => null },
+}));
+vi.mock('@/views/ResetPasswordView.vue', () => ({
+  default: { name: 'ResetPasswordViewStub', render: () => null },
+}));
+vi.mock('@/api/http', () => ({ restoreSession: vi.fn() }));
+
+const fetchMe = vi.fn();
+
+vi.mock('@/api/auth', () => ({
+  register: vi.fn(),
+  login: vi.fn(),
+  logout: vi.fn(),
+  fetchMe: (...args: unknown[]) => fetchMe(...args),
+}));
+
 import router from '@/router';
 import { clearAccessToken, setAccessToken } from '@/utils/access-token';
+
+const PROFILE = {
+  id: 1,
+  email: 'admin@example.com',
+  createdAt: '2026-12-18T00:00:00.000Z',
+  roles: [{ id: 1, code: 'super_admin', name: '超级管理员' }],
+  effectivePermissions: ['user:read', 'role:read', 'org:read', 'cycle:read'],
+  permissionsDeterminable: true,
+};
 
 // 登录态只存在于内存：store 创建时从 access-token 模块读取当前令牌
 beforeEach(() => {
   clearAccessToken();
   localStorage.clear();
   sessionStorage.clear();
+  fetchMe.mockReset();
+  fetchMe.mockResolvedValue(PROFILE);
 });
 
 describe('T-27 路由守卫与登录态', () => {

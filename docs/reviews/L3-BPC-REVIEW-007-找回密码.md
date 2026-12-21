@@ -97,25 +97,26 @@
 | --- | --- | --- |
 | `tests/password-reset-http.spec.ts` | F-1（路径/方法/载荷、`silent` 开关） | 3 项通过 |
 | `tests/password-reset-view.spec.ts` | F-2 ~ F-6 | 12 项通过 |
-| `tests/router-guard.spec.ts -t 'F-7'` | F-7（两个公开路由） | 1 项通过 |
+| `tests/router-guard.spec.ts` | F-7（两个公开路由）+ 既有守卫用例 | 3 项通过（2026-12-21 修复 P2-2 后整文件通过） |
 | 既有认证相关用例：`auth-http`、`auth-lock`、`login-view`、`register-view`、`form-validation`、`i18n-locales` | 回归 | 28 项通过，无回归 |
 | 生产构建 `npm run build` | 产物含 `ForgotPasswordView`、`ResetPasswordView` 独立 chunk | 成功（56.46s） |
 
-合计 44 项前端用例通过；`auth-store.spec.ts` 的既有失效断言见 P2-1。
+合计 44 项前端用例通过；`auth-store.spec.ts` 的既有失效断言已于 2026-12-21 修复（见 P2-1）。
 
 ## 五、发现项
 
-### P2-1 既有 `auth-store.spec.ts` 的 T-27 断言与当前实现不一致
+### P2-1 既有 `auth-store.spec.ts` 的 T-27 断言与当前实现不一致（已闭环）
 
 - **现象**：`T-27 恢复成功` 断言 `auth.user?.email` 等于会话邮箱，但 `stores/auth.ts#applySession` 明确将 `user` 置空（`:20-26`），由 `loadProfile` 统一拉取资料与权限，`bootstrap` 不调用 `loadProfile`。该断言自实现调整后即不可能通过，与本次改动无关。
 - **证据**：`client/tests/auth-store.spec.ts:41`、`client/src/stores/auth.ts:20-26`、`:37-45`。
-- **处置建议**：把该用例改为断言「`bootstrap` 只写入内存令牌、`user` 仍为 null、不触发 `fetchMe`」；属既有测试维护，未在本次改动范围内修改。
+- **处置（2026-12-21）**：断言与实现对齐，用例改为「`bootstrap` 只写入内存令牌、`user` 仍为 `null`、不写任何 storage」，并新增一条用例断言「恢复后调用 `loadProfile` 才填充资料且只请求一次 `fetchMe`」。文件 4 项全部通过。
 
-### P2-2 既有 `router-guard.spec.ts` 的「已登录访问 /dashboard」用例在本机超时
+### P2-2 既有 `router-guard.spec.ts` 的「已登录访问 /dashboard」用例在本机超时（已闭环）
 
 - **现象**：该用例设置访问令牌后导航到 `/dashboard`，会加载 `DashboardView.vue`；本机该单文件导入实测约 193 秒，默认 5 秒超时必然失败，与本次改动无关（本次只新增两个 `guestOnly` 路由，F-7 用例单独执行通过）。
 - **证据**：临时探针测量（文件已删除）显示 `import('@/views/DashboardView.vue')` ≈ 193s；`vitest.config` 将 `element-plus` 内联放大了转换成本。
-- **处置建议**：CI 上调前端用例超时或预热转换缓存；不在本次改动范围。
+- **补充证据**：放行受保护路由后守卫会调用 `auth.loadProfile()`，未打桩时 `fetchMe` 会发起真实请求并在 jsdom 中失败，进而被重定向到 `/login`，断言本身也不成立。
+- **处置（2026-12-21）**：该文件职责是断言导航结果，故用桩隔离页面组件（`DashboardLayout`、`DashboardView`、`LoginView`、`ForgotPasswordView`、`ResetPasswordView`）与 `@/api/http`、`@/api/auth`，不再编译真实 SFC、不再发起真实请求。整文件 3 项通过，用例耗时 47ms（修复前单用例 > 193s 且必失败）。
 
 ### P2-3 `mock` 邮件记录比规格多一个 `from` 字段
 
@@ -133,4 +134,4 @@
 
 ## 六、结论
 
-实现与 L3-BPC-SPEC-002 v1.0 的决策、契约、分层与安全约束一致；后端 93 项单测、11 项找回密码集成测试、44 项前端用例、`vue-tsc` 类型检查与生产构建均通过（整套 `test:db` 29 项通过）。未发现 P0，无未闭环 P1；§五 的 5 项 P2 不阻断交付，其中 P2-1、P2-2 属既有测试与环境限制，需在 CI 侧单独处理。
+实现与 L3-BPC-SPEC-002 v1.0 的决策、契约、分层与安全约束一致；后端 93 项单测、11 项找回密码集成测试、44 项前端用例、`vue-tsc` 类型检查与生产构建均通过（整套 `test:db` 29 项通过）。未发现 P0，无未闭环 P1；§五 的 5 项 P2 不阻断交付，其中 P2-1、P2-2 已于 2026-12-21 修复并闭环，P2-3 ~ P2-5 为已知实现取舍，无需修改。
