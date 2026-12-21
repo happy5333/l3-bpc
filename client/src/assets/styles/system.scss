@@ -1,0 +1,402 @@
+/* 系统管理页面通用样式（L3-BPC-SPEC-004 页面 + L3-BPC-SPEC-005 权限抽屉） */
+
+.sys-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  min-height: 100%;
+}
+
+.sys-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.sys-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  flex-wrap: wrap;
+}
+
+.sys-toolbar__left,
+.sys-toolbar__right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sys-input,
+.sys-select {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--text);
+  background: #fff;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+
+.sys-input:focus,
+.sys-select:focus {
+  border-color: var(--primary-light);
+}
+
+.sys-input--search {
+  width: 200px;
+  padding-left: 30px;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C0C4CC' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E")
+    no-repeat 9px center / 14px;
+}
+
+.sys-btn {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--text-regular);
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+}
+
+.sys-btn:hover:not(:disabled) {
+  border-color: var(--primary-light);
+  color: var(--primary);
+}
+
+.sys-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.sys-btn--primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.sys-btn--primary:hover:not(:disabled) {
+  background: var(--primary-light);
+  border-color: var(--primary-light);
+  color: #fff;
+}
+
+.sys-btn--danger {
+  color: var(--danger);
+  border-color: #f3c2c2;
+}
+
+.sys-btn--danger:hover:not(:disabled) {
+  background: #fef0f0;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.sys-btn--mini {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.sys-btn--text {
+  border: none;
+  background: transparent;
+  height: 26px;
+  padding: 0 6px;
+  color: var(--primary);
+}
+
+.sys-btn--text:hover:not(:disabled) {
+  background: rgba(31, 58, 95, 0.06);
+}
+
+.sys-btn--text-danger {
+  color: var(--danger);
+}
+
+.sys-table-wrap {
+  overflow-x: auto;
+}
+
+.sys-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.sys-table th,
+.sys-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-light);
+  white-space: nowrap;
+}
+
+.sys-table th {
+  background: #fafbfd;
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.sys-table tbody tr:hover {
+  background: #fafbfd;
+}
+
+.sys-table td.is-muted {
+  color: var(--text-secondary);
+}
+
+.sys-table .col-actions {
+  text-align: right;
+}
+
+.sys-empty {
+  padding: 32px 0;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.sys-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1;
+  background: rgba(31, 58, 95, 0.08);
+  color: var(--primary);
+}
+
+.sys-tag--success {
+  background: rgba(103, 194, 58, 0.12);
+  color: #4e9a2a;
+}
+
+.sys-tag--warning {
+  background: rgba(230, 126, 34, 0.12);
+  color: #b8610f;
+}
+
+.sys-tag--danger {
+  background: rgba(245, 108, 108, 0.12);
+  color: #c23b3b;
+}
+
+.sys-tag--info {
+  background: rgba(144, 147, 153, 0.14);
+  color: var(--text-regular);
+}
+
+.sys-pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.sys-pager__spacer {
+  flex: 1;
+}
+
+/* 组织树 */
+.sys-tree-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.sys-tree-toggle.is-open {
+  transform: rotate(90deg);
+}
+
+.sys-tree-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sys-tree-row--matched > td {
+  background: #fff8ec;
+}
+
+/* 弹窗 */
+.sys-modal-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.sys-modal {
+  width: 520px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 64px);
+  overflow: auto;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 16px 48px rgba(17, 24, 39, 0.24);
+}
+
+.sys-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sys-modal__close {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.sys-modal__body {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sys-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 20px 16px;
+}
+
+.sys-form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sys-form-row label {
+  font-size: 13px;
+  color: var(--text-regular);
+}
+
+.sys-form-row .sys-input,
+.sys-form-row .sys-select {
+  width: 100%;
+  height: 34px;
+}
+
+.sys-form-row textarea.sys-input {
+  height: 74px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+.sys-form-error {
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.sys-form-hint {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+/* 字段规则常显文案：无错误时显示格式要求，出错时就地转为错误提示 */
+.sys-form-required {
+  margin-left: 2px;
+  color: var(--danger);
+}
+
+.sys-form-rule {
+  color: var(--text-placeholder);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.sys-form-rule--error {
+  color: var(--danger);
+}
+
+.sys-form-row .sys-input.is-invalid,
+.sys-form-row .sys-select.is-invalid {
+  border-color: var(--danger);
+}
+
+.sys-form-row .sys-input.is-invalid:focus {
+  outline-color: var(--danger);
+}
+
+.sys-checkbox-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  max-height: 180px;
+  overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.sys-checkbox-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-regular);
+}
+
+/* 403 */
+.sys-forbidden {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 60vh;
+  text-align: center;
+}
+
+.sys-forbidden__code {
+  font-size: 44px;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: 2px;
+}
+
+.sys-forbidden__text {
+  color: var(--text-secondary);
+  font-size: 14px;
+}

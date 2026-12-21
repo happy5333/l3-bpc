@@ -1,0 +1,554 @@
+{
+  "app": {
+    "breadcrumb": {
+      "home": "Home"
+    },
+    "language": {
+      "label": "Language"
+    },
+    "period": {
+      "annualAdj": "2025 Annual Adjustment",
+      "q1Actual": "2026 Q1 Actual",
+      "q1Budget": "2026 Q1 Planning",
+      "q2Budget": "2026 Q2 Planning"
+    },
+    "search": {
+      "placeholder": "Search budgets, approvals..."
+    },
+    "tabs": {
+      "close": "Close"
+    },
+    "user": {
+      "avatar": "Z",
+      "name": "Manager Zhang"
+    }
+  },
+  "dashboard": {
+    "activity": {
+      "emptyTitle": "No activity yet",
+      "items": {
+        "a1": "You approved \"Sales Q1 Budget\"",
+        "a2": "\"Product annual budget\" was returned",
+        "a3": "[Announcement] 2026 Q1 deadline extended by 3 days",
+        "a4": "You submitted \"Finance 2026 Q1 Budget\"",
+        "a5": "Period switched to 2026 Q1 Planning"
+      },
+      "readMore": "Read more →",
+      "title": "Recent Activity",
+      "viewMore": "View more"
+    },
+    "dept": {
+      "admin": "Admin",
+      "budget": "Budget Dept",
+      "consolidation": "Financial Consolidation",
+      "finance": "Finance",
+      "hr": "HR",
+      "it": "IT",
+      "marketing": "Marketing",
+      "ops": "Operations",
+      "product": "Product",
+      "rd": "R&D",
+      "sales": "Sales"
+    },
+    "error": {
+      "default": "Failed to load data",
+      "retryBtn": "Retry"
+    },
+    "kpi": {
+      "card1": {
+        "desc": "Overall progress",
+        "subtitle": "{a} of {b} submitted",
+        "title": "2026 Q1 Planning"
+      },
+      "card2": {
+        "approver": {
+          "desc": "Approver view",
+          "subtitle": "approvals pending",
+          "title": "Pending My Approval"
+        },
+        "submitter": {
+          "desc": "Submitter view",
+          "subtitle": "budgets to submit",
+          "title": "My Pending Submissions"
+        }
+      },
+      "card3": {
+        "desc": "Cumulative this period",
+        "subtitle": "Currency: CNY",
+        "title": "Total Submitted"
+      },
+      "card4": {
+        "desc": "Items requiring attention",
+        "subtitle": "{n} items need attention",
+        "subtitleNone": "No alerts",
+        "title": "Over Budget / Alerts"
+      }
+    },
+    "pages": {
+      "actual": "Budget vs Actual",
+      "announcement": "Announcements",
+      "approval": "Approval Center",
+      "budget": "Budget Planning",
+      "consolidation": "Consolidation",
+      "dashboard": "Dashboard",
+      "masterdata": "Master Data"
+    },
+    "progress": {
+      "col": {
+        "count": "Submitted / Required",
+        "department": "Department",
+        "progress": "Progress",
+        "status": "Status"
+      },
+      "empty": {
+        "action": "Back to Overview",
+        "title": "No department budget progress"
+      },
+      "legend": {
+        "completed": "Completed · Green",
+        "low": "Behind · Orange",
+        "normal": "Normal · Navy",
+        "over": "Over Budget · Red"
+      },
+      "stats": {
+        "completed": "Completed",
+        "low": "Behind",
+        "over": "Over Budget"
+      },
+      "status": {
+        "complete": "Completed",
+        "low": "Behind",
+        "normal": "Normal",
+        "overbudget": "Over Budget"
+      },
+      "subtitle": "Completion by department",
+      "title": "Budget Progress"
+    },
+    "quick": {
+      "items": {
+        "actual": {
+          "desc": "Variance analysis",
+          "title": "Budget vs Actual"
+        },
+        "announce": {
+          "desc": "Important notices",
+          "title": "Announcements"
+        },
+        "approval": {
+          "desc": "Process pending approvals",
+          "title": "Approval Center"
+        },
+        "consolidation": {
+          "desc": "Financial consolidation",
+          "title": "Consolidation"
+        },
+        "masterdata": {
+          "desc": "Dimensions, versions, org",
+          "title": "Master Data"
+        },
+        "newBudget": {
+          "desc": "Create a new budget sheet",
+          "title": "New Budget Sheet"
+        }
+      },
+      "title": "Quick Actions"
+    },
+    "role": {
+      "approver": "Approver",
+      "demo": "KPI Card 2 demo:",
+      "submitter": "Submitter"
+    },
+    "sidebar": {
+      "approvalCenter": "Approval Center",
+      "budget": "Budget Planning",
+      "budgetVsActual": "Budget vs Actual",
+      "consolidation": "Consolidation",
+      "dashboard": "Dashboard",
+      "masterData": "Master Data"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "progress": "Budget Progress"
+    },
+    "time": {
+      "15m": "15 minutes ago",
+      "1w": "1 week ago",
+      "2d": "2 days ago",
+      "2h": "2 hours ago",
+      "3d": "3 days ago",
+      "4d": "4 days ago",
+      "5d": "5 days ago",
+      "6d": "6 days ago",
+      "yesterday": "Yesterday",
+      "yesterday1623": "Yesterday 16:23",
+      "yesterday1745": "Yesterday 17:45"
+    },
+    "todo": {
+      "badge": {
+        "approval": "Approval",
+        "returned": "Returned",
+        "submit": "Submit",
+        "urgent": "Urgent"
+      },
+      "emptyAction": "Create budget sheet",
+      "emptyTitle": "No pending items. Nice work!",
+      "items": {
+        "t1": "Annual budget for Zhang Dept",
+        "t2": "Marketing Q1 budget revision",
+        "t3": "IT capital expenditure plan",
+        "t4": "R&D investment plan",
+        "t5": "Marketing annual promotion budget",
+        "t6": "Admin office expense budget",
+        "t7": "Finance depreciation budget",
+        "t8": "HR recruitment budget"
+      },
+      "tabAll": "All",
+      "tabApproval": "To Approve",
+      "tabReturned": "Returned",
+      "tabSubmit": "To Submit",
+      "title": "My To-Dos",
+      "viewAll": "View all →"
+    },
+    "topbar": {
+      "appName": "BPC Budget Management",
+      "userFallback": "User"
+    }
+  },
+  "placeholder": {
+    "desc": "This module will be implemented in a later iteration",
+    "hint": "Placeholder · for tab navigation demo only"
+  },
+  "system": {
+    "nav": {
+      "group": "System",
+      "users": "Users",
+      "roles": "Roles & Permissions",
+      "organizations": "Organization",
+      "cycles": "Budget Cycles"
+    },
+    "common": {
+      "search": "Search",
+      "reset": "Reset",
+      "create": "Create",
+      "edit": "Edit",
+      "delete": "Delete",
+      "save": "Save",
+      "cancel": "Cancel",
+      "confirm": "OK",
+      "close": "Close",
+      "actions": "Actions",
+      "status": "Status",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "all": "All",
+      "loading": "Loading...",
+      "empty": "No data",
+      "retry": "Retry",
+      "total": "{n} in total",
+      "pageSize": "Per page",
+      "prev": "Prev",
+      "next": "Next",
+      "page": "Page {n}",
+      "pleaseSelect": "Please select",
+      "saved": "Saved",
+      "noPermission": "You do not have permission for this action",
+      "deleteTitle": "Confirm deletion",
+      "yes": "Yes",
+      "no": "No",
+      "required": "This field is required",
+      "fixErrors": "Please fix the highlighted fields first",
+      "tooLong": "Must be at most {max} characters",
+      "nameHint": "Required, up to {max} characters",
+      "keywordPlaceholder": "Search by keyword"
+    },
+    "users": {
+      "email": "Email",
+      "displayName": "Display name",
+      "organization": "Organization",
+      "roles": "Roles",
+      "lastLogin": "Last login",
+      "createdAt": "Created at",
+      "createTitle": "New user",
+      "editTitle": "Edit user",
+      "assignTitle": "Assign roles",
+      "resetTitle": "Reset password",
+      "password": "Password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm password",
+      "operatorPassword": "My password",
+      "operatorPasswordHint": "Resetting a password requires your own password",
+      "passwordHint": "At least 8 characters with letters and digits",
+      "emailHint": "The email is the login account and cannot be changed later",
+      "emailPlaceholder": "e.g. zhangsan@example.com",
+      "emailInvalid": "Invalid email format",
+      "emailLocked": "The email is the login account and cannot be changed",
+      "roleRequired": "Select at least one role",
+      "noRoles": "No role",
+      "statusPlaceholder": "All statuses",
+      "rolePlaceholder": "All roles",
+      "orgPlaceholder": "All organizations",
+      "includeSubtree": "Include sub-units",
+      "deleteConfirm": "Delete user \"{name}\"?",
+      "resetSuccess": "Password reset",
+      "createSuccess": "User created",
+      "updateSuccess": "User updated",
+      "assignSuccess": "Roles updated",
+      "emailDuplicate": "Email already in use",
+      "selfDisable": "You cannot disable yourself",
+      "passwordMismatch": "The two passwords do not match"
+    },
+    "roles": {
+      "name": "Role name",
+      "code": "Role code",
+      "description": "Description",
+      "type": "Type",
+      "builtIn": "Built-in",
+      "custom": "Custom",
+      "baseScope": "Base scope",
+      "userCount": "Users",
+      "dimensionCount": "Dimensions",
+      "version": "Config version",
+      "createTitle": "New role",
+      "editTitle": "Edit role",
+      "configPermission": "Configure permissions",
+      "deleteConfirm": "Delete role \"{name}\"?",
+      "createSuccess": "Role created",
+      "updateSuccess": "Role updated",
+      "deleteSuccess": "Role deleted",
+      "codeHint": "2–50 chars, starts with a letter or digit; underscore and hyphen allowed; case-sensitive",
+      "codePlaceholder": "e.g. budget_viewer",
+      "codeInvalid": "Role code must start with a letter or digit and contain only letters, digits, underscores or hyphens (2–50 chars)",
+      "builtInReadonly": "Built-in roles cannot be deleted",
+      "statusPlaceholder": "All statuses"
+    },
+    "orgs": {
+      "name": "Name",
+      "code": "Code",
+      "type": "Type",
+      "company": "Company",
+      "department": "Department",
+      "leader": "Leader",
+      "memberCount": "Members",
+      "level": "Level",
+      "addRoot": "New root organization",
+      "addChild": "New sub-organization",
+      "editTitle": "Edit organization",
+      "moveTitle": "Move organization",
+      "moveTarget": "Move to",
+      "rootOption": "As root organization",
+      "disable": "Disable",
+      "enable": "Enable",
+      "deleteConfirm": "Delete organization \"{name}\"?",
+      "createSuccess": "Organization created",
+      "updateSuccess": "Organization updated",
+      "moveSuccess": "Organization moved",
+      "statusSuccess": "Organization status updated",
+      "deleteSuccess": "Organization deleted",
+      "searchPlaceholder": "Search name or code",
+      "noLeader": "Not set",
+      "typeLocked": "Type and parent cannot be changed after creation",
+      "codeHint": "2–50 chars, starts with a letter or digit; underscore and hyphen allowed; case-sensitive",
+      "codePlaceholder": "e.g. hq_finance",
+      "codeInvalid": "Org code must start with a letter or digit and contain only letters, digits, underscores or hyphens (2–50 chars)",
+      "codeLocked": "The code cannot be changed after creation"
+    },
+    "cycles": {
+      "name": "Name",
+      "code": "Code",
+      "period": "Period",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "current": "Current",
+      "setCurrent": "Set as current",
+      "unsetCurrent": "Unset current",
+      "createTitle": "New budget cycle",
+      "editTitle": "Edit budget cycle",
+      "statusDraft": "Draft",
+      "statusOpen": "Open",
+      "statusLocked": "Locked",
+      "statusClosed": "Closed",
+      "open": "Open",
+      "lock": "Lock",
+      "close": "Close",
+      "editOnlyDraft": "Only draft cycles can be edited",
+      "setCurrentOnlyOpen": "Only open cycles can be set as current",
+      "deleteConfirm": "Delete cycle \"{name}\"?",
+      "createSuccess": "Cycle created",
+      "updateSuccess": "Cycle updated",
+      "statusSuccess": "Cycle status updated",
+      "currentSuccess": "Current cycle updated",
+      "deleteSuccess": "Cycle deleted",
+      "statusPlaceholder": "All statuses",
+      "yearPlaceholder": "All years",
+      "startPlaceholder": "Start date",
+      "dateOrder": "Start date cannot be later than end date",
+      "codeHint": "2–50 chars, starts with a letter or digit; underscore and hyphen allowed; case-sensitive",
+      "codePlaceholder": "e.g. fy2030",
+      "codeInvalid": "Cycle code must start with a letter or digit and contain only letters, digits, underscores or hyphens (2–50 chars)",
+      "dateHint": "Required; start date cannot be later than end date"
+    },
+    "drawer": {
+      "title": "Configure permissions",
+      "subtitle": "{name} · {code}",
+      "reset": "Reset",
+      "save": "Save",
+      "saving": "Saving...",
+      "unsaved": "Unsaved changes",
+      "tabPerm": "Permissions",
+      "tabScope": "Data scope",
+      "subFunc": "Functions",
+      "subField": "Fields",
+      "searchMenu": "Search menus...",
+      "searchField": "Search fields...",
+      "searchDim": "Search dimensions or values...",
+      "filterAll": "All",
+      "filterGranted": "Granted",
+      "filterNone": "Not granted",
+      "filterConfigured": "Configured",
+      "filterUnconfigured": "Not configured",
+      "actionName": "Action",
+      "fieldName": "Field",
+      "grant": "Grant",
+      "view": "View",
+      "mask": "Mask",
+      "edit": "Edit",
+      "export": "Export",
+      "funcStat": "{a} / {b} granted",
+      "fieldRuleHint": "Rules: clearing View also clears Mask, Edit and Export; Mask and Edit are mutually exclusive; the header checkbox applies to the current filter only.",
+      "baseScope": "Base data scope",
+      "baseScopeTip": "Determines row-level visibility of business data",
+      "baseScopeLocked": "Base scope of built-in roles cannot be changed",
+      "dimScope": "Dimension scope",
+      "dimScopeTip": "Combine dimensions with include / exclude on top of the base scope",
+      "defaultInclude": "Include dimensions by default",
+      "defaultExclude": "Exclude dimensions by default",
+      "operatorInclude": "Include",
+      "operatorExclude": "Exclude",
+      "modeAll": "All",
+      "modeExplicit": "Selected values",
+      "modeAllExcept": "All except selected",
+      "selectedCount": "{n} selected",
+      "dimStats": "{a} / {b} dimensions configured",
+      "unconfigured": "Not configured",
+      "configured": "Configured",
+      "disabledTitle": "The following catalog items are disabled",
+      "disabledHint": "Disabled grants must be kept as-is and cannot be added or removed",
+      "disabledFunction": "Functions",
+      "disabledField": "Fields",
+      "disabledDimension": "Dimensions",
+      "disabledValue": "Dimension values",
+      "noMenus": "No menus in this module",
+      "noFields": "No fields in this menu",
+      "noDimensions": "No matching dimensions",
+      "noActions": "No actions in this menu",
+      "saved": "Permission configuration saved",
+      "unchanged": "No changes to save",
+      "conflict": "The configuration was changed by others; latest version reloaded",
+      "readOnly": "This role's permissions cannot be modified",
+      "superAdminReadOnly": "Super admin always has all permissions; configuration is read-only",
+      "loadFailed": "Failed to load permission configuration",
+      "prev": "Prev",
+      "next": "Next",
+      "keepDisabled": "Disabled items kept",
+      "selectAll": "Select all",
+      "clearAll": "Clear",
+      "valuePage": "Page {n}",
+      "valueRequired": "Select at least one value when using selected / all-except values",
+      "collapse": "Collapse",
+      "expand": "Expand"
+    },
+    "errors": {
+      "forbidden": "You do not have access to this page",
+      "forbiddenHint": "Ask an administrator to grant the required permission to your role",
+      "backHome": "Back to dashboard",
+      "loadFailed": "Failed to load data",
+      "saveFailed": "Failed to save",
+      "operationFailed": "Operation failed"
+    },
+    "scope": {
+      "self": "Own records",
+      "org": "Own organization",
+      "subtree": "Own organization and below",
+      "all": "All data"
+    }
+  },
+  "permissionCatalog": {
+    "module": {
+      "systemManage": "System"
+    },
+    "menu": {
+      "systemUsers": "Users",
+      "systemRoles": "Roles & Permissions",
+      "systemOrgs": "Organization",
+      "systemCycles": "Budget Cycles",
+      "systemParams": "Parameters",
+      "systemAudit": "Audit Log"
+    },
+    "action": {
+      "userRead": "View users",
+      "userCreate": "Create user",
+      "userUpdate": "Edit user",
+      "userResetPassword": "Reset password",
+      "roleRead": "View roles",
+      "roleCreate": "Create role",
+      "roleUpdate": "Edit role",
+      "roleDelete": "Delete role",
+      "roleAssignPerm": "Assign permissions",
+      "orgRead": "View organization",
+      "orgCreate": "Create organization",
+      "orgUpdate": "Edit organization",
+      "orgMove": "Move organization",
+      "orgStatus": "Enable / disable organization",
+      "orgDelete": "Delete organization",
+      "cycleRead": "View cycles",
+      "cycleCreate": "Create cycle",
+      "cycleUpdate": "Edit cycle",
+      "cycleDelete": "Delete cycle",
+      "cycleStatus": "Change cycle status",
+      "cycleSetCurrent": "Set current cycle",
+      "paramRead": "View parameters",
+      "paramUpdate": "Update parameters",
+      "auditRead": "View audit log"
+    },
+    "field": {
+      "userName": "User name",
+      "userPhone": "Phone",
+      "userIdCard": "ID card",
+      "userBankAccount": "Bank account",
+      "userOrganization": "Organization",
+      "userCreatedAt": "Created at",
+      "roleName": "Role name",
+      "roleCode": "Role code",
+      "roleDataScope": "Data scope",
+      "orgName": "Organization name",
+      "orgCode": "Organization code",
+      "orgLeader": "Leader",
+      "orgMemberCount": "Members",
+      "cycleName": "Cycle name",
+      "cycleCode": "Cycle code",
+      "cyclePeriod": "Period",
+      "cycleStatus": "Cycle status",
+      "cycleIsCurrent": "Current",
+      "paramGroup": "Group",
+      "paramKey": "Key",
+      "paramValue": "Value",
+      "paramUpdatedAt": "Updated at",
+      "auditActor": "Actor",
+      "auditAction": "Action",
+      "auditTarget": "Target",
+      "auditResult": "Result",
+      "auditIp": "IP",
+      "auditCreatedAt": "Time"
+    },
+    "dimension": {
+      "region": "Region",
+      "product": "Product line",
+      "customerLevel": "Customer tier",
+      "projectType": "Project type",
+      "region.desc": "Business scope by geographic region",
+      "product.desc": "Business scope by product line",
+      "customerLevel.desc": "Business scope by customer tier",
+      "projectType.desc": "Business scope by project type"
+    }
+  }
+}

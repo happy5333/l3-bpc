@@ -1,0 +1,554 @@
+{
+  "app": {
+    "breadcrumb": {
+      "home": "首页"
+    },
+    "language": {
+      "label": "语言"
+    },
+    "period": {
+      "annualAdj": "2025 年度调整",
+      "q1Actual": "2026 Q1 执行期",
+      "q1Budget": "2026 Q1 编制期",
+      "q2Budget": "2026 Q2 编制期"
+    },
+    "search": {
+      "placeholder": "搜索预算、审批..."
+    },
+    "tabs": {
+      "close": "关闭"
+    },
+    "user": {
+      "avatar": "张",
+      "name": "张经理"
+    }
+  },
+  "dashboard": {
+    "activity": {
+      "emptyTitle": "暂无动态",
+      "items": {
+        "a1": "你审批通过了「销售部 Q1 预算」",
+        "a2": "「产品部年度预算」被退回，请修改",
+        "a3": "【系统公告】2026 Q1 编制截止日期延长 3 天",
+        "a4": "你已提交「财务部 2026 Q1 预算」",
+        "a5": "周期已切换至 2026 Q1 编制期"
+      },
+      "readMore": "查看全文 →",
+      "title": "最近动态",
+      "viewMore": "查看更多"
+    },
+    "dept": {
+      "admin": "行政部",
+      "budget": "预算部",
+      "consolidation": "财务合并部",
+      "finance": "财务部",
+      "hr": "HR 部",
+      "it": "IT 部",
+      "marketing": "市场部",
+      "ops": "运营部",
+      "product": "产品部",
+      "rd": "研发部",
+      "sales": "销售部"
+    },
+    "error": {
+      "default": "数据加载失败",
+      "retryBtn": "重试"
+    },
+    "kpi": {
+      "card1": {
+        "desc": "整体进度",
+        "subtitle": "已提交 {a} / {b} 项",
+        "title": "2026 Q1 编制期"
+      },
+      "card2": {
+        "approver": {
+          "desc": "审批者视角",
+          "subtitle": "条审批待处理",
+          "title": "待我审批"
+        },
+        "submitter": {
+          "desc": "编制者视角",
+          "subtitle": "条预算待提交",
+          "title": "我的待提交"
+        }
+      },
+      "card3": {
+        "desc": "当前周期累计提交",
+        "subtitle": "¥ 单位 · CNY",
+        "title": "已提交总额"
+      },
+      "card4": {
+        "desc": "需关注条目",
+        "subtitle": "{n} 条需关注，请及时处理",
+        "subtitleNone": "暂无告警",
+        "title": "超预算 / 告警"
+      }
+    },
+    "pages": {
+      "actual": "预算 vs 实际",
+      "announcement": "系统公告",
+      "approval": "审批中心",
+      "budget": "预算编制",
+      "consolidation": "合并工作台",
+      "dashboard": "工作台",
+      "masterdata": "主数据管理"
+    },
+    "progress": {
+      "col": {
+        "count": "已提交 / 应提交",
+        "department": "部门",
+        "progress": "进度",
+        "status": "状态"
+      },
+      "empty": {
+        "action": "返回概览",
+        "title": "暂无可展示的部门预算进度"
+      },
+      "legend": {
+        "completed": "已完成 · 深绿",
+        "low": "进度偏低 · 橙",
+        "normal": "正常 · 深蓝",
+        "over": "超预算 · 红"
+      },
+      "stats": {
+        "completed": "已完成",
+        "low": "进度偏低",
+        "over": "超预算"
+      },
+      "status": {
+        "complete": "已完成",
+        "low": "进度偏低",
+        "normal": "正常",
+        "overbudget": "超预算"
+      },
+      "subtitle": "各部门编制完成情况",
+      "title": "预算进度"
+    },
+    "quick": {
+      "items": {
+        "actual": {
+          "desc": "执行偏差分析",
+          "title": "预算 vs 实际"
+        },
+        "announce": {
+          "desc": "重要通知与更新",
+          "title": "系统公告"
+        },
+        "approval": {
+          "desc": "处理待审批项",
+          "title": "审批中心"
+        },
+        "consolidation": {
+          "desc": "财务合并与抵消",
+          "title": "合并工作台"
+        },
+        "masterdata": {
+          "desc": "维度、版本、组织维护",
+          "title": "主数据管理"
+        },
+        "newBudget": {
+          "desc": "创建新的预算编制单",
+          "title": "新建预算表"
+        }
+      },
+      "title": "快捷操作"
+    },
+    "role": {
+      "approver": "审批者视角",
+      "demo": "KPI 卡 2 演示：",
+      "submitter": "编制者视角"
+    },
+    "sidebar": {
+      "approvalCenter": "审批中心",
+      "budget": "预算编制",
+      "budgetVsActual": "预算 vs 实际",
+      "consolidation": "合并工作台",
+      "dashboard": "工作台",
+      "masterData": "主数据管理"
+    },
+    "tabs": {
+      "overview": "概览",
+      "progress": "预算进度"
+    },
+    "time": {
+      "15m": "15 分钟前",
+      "1w": "1 周前",
+      "2d": "2 天前",
+      "2h": "2 小时前",
+      "3d": "3 天前",
+      "4d": "4 天前",
+      "5d": "5 天前",
+      "6d": "6 天前",
+      "yesterday": "昨天",
+      "yesterday1623": "昨天 16:23",
+      "yesterday1745": "昨天 17:45"
+    },
+    "todo": {
+      "badge": {
+        "approval": "审批",
+        "returned": "退回",
+        "submit": "编制",
+        "urgent": "紧急"
+      },
+      "emptyAction": "去新建预算表",
+      "emptyTitle": "暂无待办，干得漂亮！",
+      "items": {
+        "t1": "张部门年度预算",
+        "t2": "营销部 Q1 预算调整",
+        "t3": "IT 资本支出计划",
+        "t4": "研发部门研发投入",
+        "t5": "市场部年度推广预算",
+        "t6": "行政部办公费用预算",
+        "t7": "财务部折旧预算",
+        "t8": "人力资源招聘预算"
+      },
+      "tabAll": "全部",
+      "tabApproval": "待审批",
+      "tabReturned": "被退回",
+      "tabSubmit": "待提交",
+      "title": "我的待办",
+      "viewAll": "查看全部 →"
+    },
+    "topbar": {
+      "appName": "BPC 预算管理系统",
+      "userFallback": "用户"
+    }
+  },
+  "placeholder": {
+    "desc": "该模块功能将在后续迭代中实现",
+    "hint": "占位页面 · 仅用于演示页签导航"
+  },
+  "system": {
+    "nav": {
+      "group": "系统管理",
+      "users": "用户管理",
+      "roles": "角色与权限",
+      "organizations": "组织架构",
+      "cycles": "预算周期"
+    },
+    "common": {
+      "search": "查询",
+      "reset": "重置",
+      "create": "新增",
+      "edit": "编辑",
+      "delete": "删除",
+      "save": "保存",
+      "cancel": "取消",
+      "confirm": "确定",
+      "close": "关闭",
+      "actions": "操作",
+      "status": "状态",
+      "enabled": "启用",
+      "disabled": "停用",
+      "all": "全部",
+      "loading": "加载中...",
+      "empty": "暂无数据",
+      "retry": "重试",
+      "total": "共 {n} 条",
+      "pageSize": "每页",
+      "prev": "上一页",
+      "next": "下一页",
+      "page": "第 {n} 页",
+      "pleaseSelect": "请选择",
+      "saved": "已保存",
+      "noPermission": "没有该操作的权限",
+      "deleteTitle": "删除确认",
+      "yes": "是",
+      "no": "否",
+      "required": "必填项不能为空",
+      "fixErrors": "请先修正标红的字段",
+      "tooLong": "不能超过 {max} 个字符",
+      "nameHint": "必填，最多 {max} 个字符",
+      "keywordPlaceholder": "输入关键词搜索"
+    },
+    "users": {
+      "email": "邮箱",
+      "displayName": "显示名",
+      "organization": "所属组织",
+      "roles": "角色",
+      "lastLogin": "最近登录",
+      "createdAt": "创建时间",
+      "createTitle": "新增用户",
+      "editTitle": "编辑用户",
+      "assignTitle": "分配角色",
+      "resetTitle": "重置密码",
+      "password": "登录密码",
+      "newPassword": "新密码",
+      "confirmPassword": "确认新密码",
+      "operatorPassword": "我的登录密码",
+      "operatorPasswordHint": "重置密码需要二次校验操作人密码",
+      "passwordHint": "至少 8 位，需包含字母与数字",
+      "emailHint": "邮箱即登录账号，创建后不可修改",
+      "emailPlaceholder": "例如 zhangsan@example.com",
+      "emailInvalid": "邮箱格式不正确",
+      "emailLocked": "邮箱作为登录账号，不可修改",
+      "roleRequired": "至少选择一个角色",
+      "noRoles": "未分配角色",
+      "statusPlaceholder": "全部状态",
+      "rolePlaceholder": "全部角色",
+      "orgPlaceholder": "全部组织",
+      "includeSubtree": "含子组织",
+      "deleteConfirm": "确定删除用户「{name}」吗？",
+      "resetSuccess": "密码已重置",
+      "createSuccess": "用户已创建",
+      "updateSuccess": "用户已更新",
+      "assignSuccess": "角色已更新",
+      "emailDuplicate": "邮箱已被占用",
+      "selfDisable": "不能停用自己",
+      "passwordMismatch": "两次输入的新密码不一致"
+    },
+    "roles": {
+      "name": "角色名称",
+      "code": "角色编码",
+      "description": "描述",
+      "type": "类型",
+      "builtIn": "内置",
+      "custom": "自定义",
+      "baseScope": "基础范围",
+      "userCount": "用户数",
+      "dimensionCount": "维度数",
+      "version": "配置版本",
+      "createTitle": "新增角色",
+      "editTitle": "编辑角色",
+      "configPermission": "配置权限",
+      "deleteConfirm": "确定删除角色「{name}」吗？",
+      "createSuccess": "角色已创建",
+      "updateSuccess": "角色已更新",
+      "deleteSuccess": "角色已删除",
+      "codeHint": "2–50 位，字母或数字开头，可含下划线、连字符，区分大小写",
+      "codePlaceholder": "例如 budget_viewer",
+      "codeInvalid": "角色编码需以字母或数字开头，只能包含字母、数字、下划线和连字符（2–50 位）",
+      "builtInReadonly": "内置角色不可删除",
+      "statusPlaceholder": "全部状态"
+    },
+    "orgs": {
+      "name": "组织名称",
+      "code": "组织编码",
+      "type": "类型",
+      "company": "公司",
+      "department": "部门",
+      "leader": "负责人",
+      "memberCount": "成员数",
+      "level": "层级",
+      "addRoot": "新增根组织",
+      "addChild": "新增子组织",
+      "editTitle": "编辑组织",
+      "moveTitle": "移动组织",
+      "moveTarget": "移动到",
+      "rootOption": "作为根组织",
+      "disable": "停用",
+      "enable": "启用",
+      "deleteConfirm": "确定删除组织「{name}」吗？",
+      "createSuccess": "组织已创建",
+      "updateSuccess": "组织已更新",
+      "moveSuccess": "组织已移动",
+      "statusSuccess": "组织状态已更新",
+      "deleteSuccess": "组织已删除",
+      "searchPlaceholder": "搜索组织名称或编码",
+      "noLeader": "未设置",
+      "codeHint": "2–50 位，字母或数字开头，可含下划线、连字符，区分大小写",
+      "codePlaceholder": "例如 hq_finance",
+      "codeInvalid": "组织编码需以字母或数字开头，只能包含字母、数字、下划线和连字符（2–50 位）",
+      "codeLocked": "编码创建后不可修改",
+      "typeLocked": "组织类型与上级在创建后不可修改"
+    },
+    "cycles": {
+      "name": "周期名称",
+      "code": "周期编码",
+      "period": "起止日期",
+      "startDate": "开始日期",
+      "endDate": "结束日期",
+      "current": "当前周期",
+      "setCurrent": "设为当前",
+      "unsetCurrent": "取消当前",
+      "createTitle": "新增预算周期",
+      "editTitle": "编辑预算周期",
+      "statusDraft": "草稿",
+      "statusOpen": "进行中",
+      "statusLocked": "已锁定",
+      "statusClosed": "已关闭",
+      "open": "开启",
+      "lock": "锁定",
+      "close": "关闭",
+      "editOnlyDraft": "仅草稿状态可编辑",
+      "setCurrentOnlyOpen": "只有进行中的周期可设为当前",
+      "deleteConfirm": "确定删除周期「{name}」吗？",
+      "createSuccess": "周期已创建",
+      "updateSuccess": "周期已更新",
+      "statusSuccess": "周期状态已更新",
+      "currentSuccess": "当前周期已更新",
+      "deleteSuccess": "周期已删除",
+      "statusPlaceholder": "全部状态",
+      "yearPlaceholder": "全部年度",
+      "startPlaceholder": "开始日期",
+      "dateOrder": "开始日期不能晚于结束日期",
+      "codeHint": "2–50 位，字母或数字开头，可含下划线、连字符，区分大小写",
+      "codePlaceholder": "例如 fy2030",
+      "codeInvalid": "周期编码需以字母或数字开头，只能包含字母、数字、下划线和连字符（2–50 位）",
+      "dateHint": "必填，开始日期不能晚于结束日期"
+    },
+    "drawer": {
+      "title": "配置权限",
+      "subtitle": "{name} · {code}",
+      "reset": "重置",
+      "save": "保存",
+      "saving": "保存中...",
+      "unsaved": "有未保存的修改",
+      "tabPerm": "权限分配",
+      "tabScope": "数据范围",
+      "subFunc": "功能权限",
+      "subField": "字段权限",
+      "searchMenu": "搜索菜单...",
+      "searchField": "搜索字段名...",
+      "searchDim": "搜索维度名称或值...",
+      "filterAll": "全部",
+      "filterGranted": "已授权",
+      "filterNone": "未授权",
+      "filterConfigured": "已配置",
+      "filterUnconfigured": "未配置",
+      "actionName": "操作名称",
+      "fieldName": "字段名",
+      "grant": "授权",
+      "view": "查看",
+      "mask": "脱敏",
+      "edit": "编辑",
+      "export": "导出",
+      "funcStat": "已授权 {a} / {b} 项",
+      "fieldRuleHint": "联动规则：取消「查看」后，该字段的脱敏、编辑、导出自动收回；「脱敏」与「编辑」互斥；表头复选框只作用于当前筛选结果。",
+      "baseScope": "基础数据范围",
+      "baseScopeTip": "决定业务数据的行级可见范围",
+      "baseScopeLocked": "内置角色的基础范围不可修改",
+      "dimScope": "业务维度范围",
+      "dimScopeTip": "按维度组合“包含 / 排除”，与基础范围叠加生效",
+      "defaultInclude": "未配置维度默认包含",
+      "defaultExclude": "未配置维度默认排除",
+      "operatorInclude": "包含",
+      "operatorExclude": "排除",
+      "modeAll": "全部",
+      "modeExplicit": "指定值",
+      "modeAllExcept": "排除指定值",
+      "selectedCount": "已选 {n} 项",
+      "dimStats": "{a} / {b} 个维度已配置",
+      "unconfigured": "未配置",
+      "configured": "已配置",
+      "disabledTitle": "以下目录项已停用",
+      "disabledHint": "停用的授权只能原样保留，不能新增或移除",
+      "disabledFunction": "功能权限",
+      "disabledField": "字段权限",
+      "disabledDimension": "维度",
+      "disabledValue": "维度值",
+      "noMenus": "该模块下没有菜单",
+      "noFields": "该菜单下没有字段",
+      "noDimensions": "没有匹配的维度",
+      "noActions": "该菜单下没有操作",
+      "saved": "权限配置已保存",
+      "unchanged": "没有变化，无需保存",
+      "conflict": "配置已被他人修改，已为你重新加载最新版本",
+      "readOnly": "该角色不可修改权限配置",
+      "superAdminReadOnly": "超级管理员默认拥有全部权限，配置只读",
+      "loadFailed": "权限配置加载失败",
+      "prev": "上一页",
+      "next": "下一页",
+      "keepDisabled": "已停用项保留",
+      "selectAll": "全选",
+      "clearAll": "清空",
+      "valuePage": "第 {n} 页",
+      "valueRequired": "选择“指定值 / 排除指定值”时至少选择一个值",
+      "collapse": "收起",
+      "expand": "展开"
+    },
+    "errors": {
+      "forbidden": "没有访问该页面的权限",
+      "forbiddenHint": "如需访问，请联系管理员为你的角色分配对应权限",
+      "backHome": "返回工作台",
+      "loadFailed": "数据加载失败",
+      "saveFailed": "保存失败",
+      "operationFailed": "操作失败"
+    },
+    "scope": {
+      "self": "仅本人",
+      "org": "本组织",
+      "subtree": "本组织及下级",
+      "all": "全部数据"
+    }
+  },
+  "permissionCatalog": {
+    "module": {
+      "systemManage": "系统管理"
+    },
+    "menu": {
+      "systemUsers": "用户管理",
+      "systemRoles": "角色与权限",
+      "systemOrgs": "组织架构",
+      "systemCycles": "预算周期",
+      "systemParams": "系统参数",
+      "systemAudit": "日志审计"
+    },
+    "action": {
+      "userRead": "查看用户",
+      "userCreate": "新增用户",
+      "userUpdate": "编辑用户",
+      "userResetPassword": "重置密码",
+      "roleRead": "查看角色",
+      "roleCreate": "新增角色",
+      "roleUpdate": "编辑角色",
+      "roleDelete": "删除角色",
+      "roleAssignPerm": "分配权限",
+      "orgRead": "查看组织",
+      "orgCreate": "新增组织",
+      "orgUpdate": "编辑组织",
+      "orgMove": "移动组织",
+      "orgStatus": "启停组织",
+      "orgDelete": "删除组织",
+      "cycleRead": "查看周期",
+      "cycleCreate": "新增周期",
+      "cycleUpdate": "编辑周期",
+      "cycleDelete": "删除周期",
+      "cycleStatus": "变更周期状态",
+      "cycleSetCurrent": "设置当前周期",
+      "paramRead": "查看参数",
+      "paramUpdate": "修改参数",
+      "auditRead": "查看日志"
+    },
+    "field": {
+      "userName": "用户姓名",
+      "userPhone": "手机号",
+      "userIdCard": "身份证号",
+      "userBankAccount": "银行账号",
+      "userOrganization": "所属组织",
+      "userCreatedAt": "创建时间",
+      "roleName": "角色名称",
+      "roleCode": "角色编码",
+      "roleDataScope": "数据范围",
+      "orgName": "组织名称",
+      "orgCode": "组织编码",
+      "orgLeader": "负责人",
+      "orgMemberCount": "成员数",
+      "cycleName": "周期名称",
+      "cycleCode": "周期编码",
+      "cyclePeriod": "起止日期",
+      "cycleStatus": "周期状态",
+      "cycleIsCurrent": "当前周期",
+      "paramGroup": "参数分组",
+      "paramKey": "参数键",
+      "paramValue": "参数值",
+      "paramUpdatedAt": "更新时间",
+      "auditActor": "操作人",
+      "auditAction": "操作",
+      "auditTarget": "对象",
+      "auditResult": "结果",
+      "auditIp": "IP",
+      "auditCreatedAt": "时间"
+    },
+    "dimension": {
+      "region": "区域",
+      "product": "产品线",
+      "customerLevel": "客户等级",
+      "projectType": "项目类型",
+      "region.desc": "按地理区域划分的业务范围",
+      "product.desc": "按产品线划分的业务范围",
+      "customerLevel.desc": "按客户等级划分的业务范围",
+      "projectType.desc": "按项目类型划分的业务范围"
+    }
+  }
+}

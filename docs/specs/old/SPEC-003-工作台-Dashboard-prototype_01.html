@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440">
+<title>BPC 工作台 · Dashboard Prototype</title>
+
+<!-- Element Plus CSS -->
+<link rel="stylesheet" href="https://unpkg.com/element-plus@2.7.6/dist/index.css">
+<!-- Element Plus Icons -->
+<link rel="stylesheet" href="https://unpkg.com/@element-plus/icons-vue@2.3.1/dist/index.css">
+
+<style>
+  :root {
+    --color-primary: #1F3A5F;
+    --color-primary-light: #2E5282;
+    --color-primary-dark: #152A47;
+    --color-accent: #E67E22;
+    --color-danger: #F56C6C;
+    --color-success: #67C23A;
+    --color-bg: #F4F6FA;
+    --color-text: #303133;
+    --color-text-regular: #606266;
+    --color-text-secondary: #909399;
+    --color-text-placeholder: #C0C4CC;
+    --color-border: #EBEEF5;
+    --color-border-light: #F2F6FC;
+    --radius-card: 8px;
+    --shadow-card: 0 1px 4px rgba(0, 0, 0, 0.06);
+    --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.10);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============ 布局 ============ */
+  .app-wrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    min-width: 1440px;
+  }
+
+  /* ============ 顶栏 (56px) ============ */
+  .app-header {
+    height: 56px;
+    background: #fff;
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+  .app-header .header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .app-header .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-primary);
+    letter-spacing: 1px;
+  }
+  .app-header .logo svg { width: 22px; height: 22px; }
+  .app-header .breadcrumb {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+  }
+  .app-header .breadcrumb .sep { margin: 0 6px; color: var(--color-text-placeholder); }
+  .app-header .breadcrumb .current { color: var(--color-text); font-weight: 500; }
+
+  .app-header .header-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .app-header .global-search {
+    width: 240px;
+  }
+  .app-header .period-select {
+    width: 180px;
+  }
+  .app-header .avatar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: background 0.15s;
+  }
+  .app-header .avatar-wrap:hover { background: var(--color-border-light); }
+  .app-header .avatar-name { font-size: 13px; color: var(--color-text-regular); }
+
+  /* ============ 主体 ============ */
+  .app-body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* ============ 侧边栏 (200px) ============ */
+  .sidebar {
+    width: 200px;
+    background: var(--color-primary);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    color: #c0cfe0;
+  }
+  .sidebar-nav {
+    flex: 1;
+    padding: 12px 0;
+    overflow-y: auto;
+  }
+  .sidebar-nav .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    font-size: 14px;
+    color: #c0cfe0;
+    cursor: pointer;
+    transition: all 0.18s;
+    border-left: 3px solid transparent;
+  }
+  .sidebar-nav .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .sidebar-nav .nav-item.active {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border-left-color: #fff;
+    font-weight: 600;
+  }
+  .sidebar-nav .nav-item .nav-icon {
+    font-size: 17px;
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sidebar-footer {
+    padding: 10px 20px;
+    font-size: 12px;
+    color: #8ba3bf;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  /* ============ 主内容 ============ */
+  .main-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+  }
+
+  /* ============ 页面标题行 ============ */
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .page-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .role-toggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 14px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: var(--shadow-card);
+    font-size: 13px;
+    color: var(--color-text-secondary);
+  }
+  .role-toggle .role-label { font-weight: 500; color: var(--color-text-regular); }
+
+  /* ============ 卡片通用 ============ */
+  .card {
+    background: #fff;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: 16px;
+  }
+  .card-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .card-link {
+    font-size: 12px;
+    color: var(--color-primary);
+    cursor: pointer;
+  }
+  .card-link:hover { text-decoration: underline; }
+
+  /* ============ KPI 区 ============ */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .kpi-card {
+    background: #fff;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: 16px;
+    border: 2px solid transparent;
+    min-height: 120px;
+    transition: box-shadow 0.18s;
+  }
+  .kpi-card:hover { box-shadow: var(--shadow-card-hover); }
+  .kpi-card.accent {
+    border-color: var(--color-accent);
+  }
+  .kpi-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  .kpi-label {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    line-height: 1.4;
+  }
+  .kpi-label small { display: block; font-size: 11px; color: var(--color-text-placeholder); margin-top: 2px; }
+  .kpi-num {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--color-primary);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    line-height: 1.1;
+  }
+  .kpi-num.accent { color: var(--color-accent); }
+  .kpi-num.danger { color: var(--color-danger); }
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    margin-top: 6px;
+    text-align: right;
+  }
+  .kpi-sub.accent { color: var(--color-accent); font-weight: 500; }
+  .kpi-sub.muted { color: var(--color-text-placeholder); }
+  .kpi-progress {
+    margin-top: 10px;
+  }
+
+  /* ============ 两栏布局 ============ */
+  .two-col {
+    display: grid;
+    grid-template-columns: 45% 1fr;
+    gap: 16px;
+  }
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ============ 待办列表 ============ */
+  .todo-tabs { margin-bottom: 12px; }
+  .todo-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-left: 3px solid transparent;
+    margin-bottom: 6px;
+  }
+  .todo-item:hover { background: var(--color-border-light); }
+  .todo-item.urgent { border-left-color: var(--color-danger); background: #fef0f0; }
+  .todo-item.returned { border-left-color: #909399; }
+  .todo-item-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    background: var(--color-border-light);
+    color: var(--color-primary);
+  }
+  .todo-item.urgent .todo-item-icon { background: #fde2e2; color: var(--color-danger); }
+  .todo-item.returned .todo-item-icon { background: #ebedf0; color: var(--color-text-secondary); }
+  .todo-item.approval .todo-item-icon { background: #fef3e2; color: var(--color-accent); }
+  .todo-item-body { flex: 1; min-width: 0; }
+  .todo-item-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .todo-badge {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-weight: 500;
+  }
+  .todo-badge.urgent { background: var(--color-danger); color: #fff; }
+  .todo-badge.returned { background: #909399; color: #fff; }
+  .todo-badge.approval { background: var(--color-accent); color: #fff; }
+  .todo-badge.normal { background: var(--color-primary); color: #fff; }
+  .todo-item-meta {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+  }
+  .todo-item-meta .dot { margin: 0 6px; color: var(--color-text-placeholder); }
+
+  /* 待办空态 */
+  .todo-empty {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .todo-empty-icon {
+    width: 64px; height: 64px; margin: 0 auto 14px;
+    border-radius: 50%;
+    background: var(--color-border-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; color: var(--color-text-placeholder);
+  }
+  .todo-empty-text {
+    font-size: 14px; color: var(--color-text-secondary); margin-bottom: 16px;
+  }
+
+  /* ============ 快捷入口 ============ */
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .quick-item {
+    padding: 14px;
+    border-radius: 8px;
+    border: 1px solid var(--color-border-light);
+    cursor: pointer;
+    transition: all 0.18s;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .quick-item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--color-primary);
+  }
+  .quick-item-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: var(--color-border-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: var(--color-primary);
+    margin-bottom: 4px;
+  }
+  .quick-item-title {
+    font-size: 14px; font-weight: 600; color: var(--color-text);
+  }
+  .quick-item-desc {
+    font-size: 12px; color: var(--color-text-secondary);
+    line-height: 1.4;
+  }
+
+  /* ============ 最近操作时间线 ============ */
+  .timeline { padding: 0; list-style: none; margin: 0; }
+  .timeline-item {
+    position: relative;
+    padding: 0 0 14px 34px;
+  }
+  .timeline-item:last-child { padding-bottom: 0; }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: 13px;
+    top: 30px;
+    bottom: -6px;
+    width: 1px;
+    background: var(--color-border);
+  }
+  .timeline-item:last-child::before { display: none; }
+  .timeline-icon {
+    position: absolute;
+    left: 0; top: 0;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    color: #fff;
+  }
+  .timeline-icon.blue { background: var(--color-primary); }
+  .timeline-icon.red { background: var(--color-danger); }
+  .timeline-icon.orange { background: var(--color-accent); }
+  .timeline-icon.green { background: var(--color-success); }
+  .timeline-icon.gray { background: #909399; }
+  .timeline-content { font-size: 13px; color: var(--color-text); line-height: 1.5; }
+  .timeline-content.announcement { font-weight: 500; }
+  .timeline-content a { color: var(--color-primary); cursor: pointer; margin-left: 4px; }
+  .timeline-content a:hover { text-decoration: underline; }
+  .timeline-time { font-size: 12px; color: var(--color-text-secondary); margin-top: 3px; }
+
+  /* ============ 侧边栏 Logo ============ */
+  .sidebar-logo {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .sidebar-logo-icon {
+    width: 28px; height: 28px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: #fff; font-size: 14px;
+  }
+  .sidebar-logo-text { color: #fff; font-size: 16px; font-weight: 700; letter-spacing: 1px; }
+  .sidebar-logo-sub { font-size: 11px; color: #8ba3bf; margin-left: 2px; }
+
+  /* ============ 滚动条 ============ */
+  .main-content::-webkit-scrollbar,
+  .sidebar-nav::-webkit-scrollbar { width: 6px; }
+  .main-content::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+
+  /* ============ Element Plus 覆盖 ============ */
+  .el-tabs__item { font-size: 13px; }
+  .el-tabs__item.is-active { font-weight: 600; }
+  .el-tag { font-size: 11px; }
+  .el-progress-bar__outer { border-radius: 6px; }
+  .el-progress-bar__inner { border-radius: 6px; }
+</style>
+</head>
+
+<body>
+<div id="app">
+  <div class="app-wrapper">
+
+    <!-- ============ 顶栏 ============ -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="3" width="8" height="18" rx="2" fill="#1F3A5F"/>
+            <rect x="14" y="3" width="8" height="18" rx="2" fill="#E67E22"/>
+            <rect x="2" y="10" width="20" height="4" fill="#fff" opacity="0.7"/>
+          </svg>
+          BPC
+        </div>
+        <div class="breadcrumb">
+          <span>首页</span>
+          <span class="sep">/</span>
+          <span class="current">工作台</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <el-input
+          class="global-search"
+          placeholder="搜索预算、审批..."
+          prefix-icon="Search"
+          clearable
+          size="default"
+        />
+        <el-select
+          class="period-select"
+          v-model="currentPeriod"
+          size="default"
+          popper-class="period-popper"
+        >
+          <el-option label="2026 Q1 编制期" value="2026-Q1-budget" />
+          <el-option label="2026 Q1 执行期" value="2026-Q1-actual" />
+          <el-option label="2026 Q2 编制期" value="2026-Q2-budget" />
+          <el-option label="2025 年度调整" value="2025-annual-adj" />
+        </el-select>
+        <el-dropdown trigger="click">
+          <div class="avatar-wrap">
+            <el-avatar :size="32" style="background:#1F3A5F">张</el-avatar>
+            <span class="avatar-name">张经理</span>
+            <el-icon style="color:#909399;font-size:12px"><ArrowDown /></el-icon>
+          </div>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item>个人资料</el-dropdown-item>
+              <el-dropdown-item>偏好设置</el-dropdown-item>
+              <el-dropdown-item divided>退出登录</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </div>
+    </header>
+
+    <!-- ============ 主体 ============ -->
+    <div class="app-body">
+
+      <!-- 侧边栏 -->
+      <aside class="sidebar">
+        <div class="sidebar-logo">
+          <div class="sidebar-logo-icon">B</div>
+          <div>
+            <div class="sidebar-logo-text">BPC</div>
+            <div class="sidebar-logo-sub">v0.1</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="nav-item active">
+            <span class="nav-icon"><el-icon><Monitor /></el-icon></span>
+            <span>工作台</span>
+          </div>
+          <div class="nav-item">
+            <span class="nav-icon"><el-icon><EditPen /></el-icon></span>
+            <span>预算编制</span>
+          </div>
+          <div class="nav-item">
+            <span class="nav-icon"><el-icon><CircleCheck /></el-icon></span>
+            <span>审批中心</span>
+          </div>
+          <div class="nav-item">
+            <span class="nav-icon"><el-icon><TrendCharts /></el-icon></span>
+            <span>预算 vs 实际</span>
+          </div>
+          <div class="nav-item">
+            <span class="nav-icon"><el-icon><Connection /></el-icon></span>
+            <span>合并工作台</span>
+          </div>
+          <div class="nav-item">
+            <span class="nav-icon"><el-icon><Setting /></el-icon></span>
+            <span>主数据管理</span>
+          </div>
+        </nav>
+        <div class="sidebar-footer">v0.1.0 · BPC</div>
+      </aside>
+
+      <!-- 主内容 -->
+      <main class="main-content">
+
+        <!-- 页面标题 + 角色切换（演示用） -->
+        <div class="page-header">
+          <div class="page-title">工作台</div>
+          <div class="role-toggle">
+            <span class="role-label">KPI 卡 2 演示：</span>
+            <el-radio-group v-model="currentRole" size="small">
+              <el-radio-button value="approver">审批者视角</el-radio-button>
+              <el-radio-button value="submitter">编制者视角</el-radio-button>
+            </el-radio-group>
+          </div>
+        </div>
+
+        <!-- ============ KPI 卡片区 ============ -->
+        <section class="kpi-row">
+
+          <!-- KPI 卡 1：当前周期进度 -->
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <div class="kpi-label">
+                2026 Q1 编制期
+                <small>整体进度</small>
+              </div>
+              <div>
+                <div class="kpi-num">{{ kpi1.progress }}%</div>
+              </div>
+            </div>
+            <el-progress
+              class="kpi-progress"
+              :percentage="kpi1.progress"
+              :stroke-width="6"
+              :show-text="false"
+              color="#1F3A5F"
+            />
+            <div class="kpi-sub">已提交 {{ kpi1.submitted }} / {{ kpi1.total }} 项</div>
+          </div>
+
+          <!-- KPI 卡 2：角色感知 -->
+          <div class="kpi-card" :class="{'accent': roleKPI.count > 0 && currentRole === 'approver'}">
+            <div class="kpi-head">
+              <div class="kpi-label">
+                {{ roleKPI.label }}
+                <small>{{ roleKPI.desc }}</small>
+              </div>
+              <div>
+                <div v-if="currentRole === 'approver'" class="kpi-num danger">
+                  {{ roleKPI.count }}
+                </div>
+                <div v-else class="kpi-num">
+                  {{ roleKPI.count }}
+                </div>
+              </div>
+            </div>
+            <div class="kpi-sub" :class="{'accent': currentRole === 'approver' && roleKPI.count > 0, 'muted': roleKPI.count === 0}">
+              {{ roleKPI.subtitle }}
+            </div>
+          </div>
+
+          <!-- KPI 卡 3：已提交总额 -->
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <div class="kpi-label">
+                已提交总额
+                <small>当前周期累计提交</small>
+              </div>
+              <div>
+                <div class="kpi-num">{{ kpi3.formattedAmount }}</div>
+              </div>
+            </div>
+            <el-progress
+              class="kpi-progress"
+              :percentage="62"
+              :stroke-width="6"
+              :show-text="false"
+              color="#2E5282"
+            />
+            <div class="kpi-sub">¥ 单位 · CNY</div>
+          </div>
+
+          <!-- KPI 卡 4：超预算/告警 -->
+          <div class="kpi-card accent">
+            <div class="kpi-head">
+              <div class="kpi-label">
+                超预算 / 告警
+                <small>需关注条目</small>
+              </div>
+              <div>
+                <div class="kpi-num accent">{{ kpi4.count }}</div>
+              </div>
+            </div>
+            <div style="height: 6px;"></div>
+            <div class="kpi-sub accent">
+              {{ kpi4.count > 0 ? kpi4.count + ' 条需关注，请及时处理' : '暂无告警' }}
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ============ 两栏：待办 + 右侧两模块 ============ -->
+        <section class="two-col">
+
+          <!-- 左侧：我的待办 -->
+          <div class="card">
+            <div class="card-title-row">
+              <div class="card-title">我的待办</div>
+              <span class="card-link">查看全部 →</span>
+            </div>
+
+            <el-tabs v-model="activeTodoTab" class="todo-tabs">
+              <el-tab-pane name="all">
+                <template #label>全部<span style="margin-left:4px;color:#909399">({{ todoCounts.all }})</span></template>
+              </el-tab-pane>
+              <el-tab-pane name="approval">
+                <template #label>待审批<span style="margin-left:4px;color:#909399">({{ todoCounts.approval }})</span></template>
+              </el-tab-pane>
+              <el-tab-pane name="submit">
+                <template #label>待提交<span style="margin-left:4px;color:#909399">({{ todoCounts.submit }})</span></template>
+              </el-tab-pane>
+              <el-tab-pane name="returned">
+                <template #label>被退回<span style="margin-left:4px;color:#909399">({{ todoCounts.returned }})</span></template>
+              </el-tab-pane>
+            </el-tabs>
+
+            <!-- 列表 -->
+            <div v-if="filteredTodos.length > 0">
+              <div
+                v-for="item in filteredTodos"
+                :key="item.id"
+                class="todo-item"
+                :class="[item.type, {urgent: item.urgent}]"
+              >
+                <div class="todo-item-icon">
+                  <el-icon v-if="item.type === 'urgent' || (item.type === 'approval' && item.urgent)"><Warning /></el-icon>
+                  <el-icon v-else-if="item.type === 'approval'"><CircleCheck /></el-icon>
+                  <el-icon v-else-if="item.type === 'submit'"><EditPen /></el-icon>
+                  <el-icon v-else-if="item.type === 'returned'"><RefreshLeft /></el-icon>
+                  <el-icon v-else><Document /></el-icon>
+                </div>
+                <div class="todo-item-body">
+                  <div class="todo-item-title">
+                    <el-tag v-if="item.urgent" size="small" type="danger" class="todo-badge urgent">紧急</el-tag>
+                    <el-tag v-else-if="item.type === 'returned'" size="small" class="todo-badge returned">退回</el-tag>
+                    <el-tag v-else-if="item.type === 'approval'" size="small" class="todo-badge approval">审批</el-tag>
+                    <el-tag v-else-if="item.type === 'submit'" size="small" class="todo-badge normal">编制</el-tag>
+                    {{ item.title }}
+                  </div>
+                  <div class="todo-item-meta">
+                    {{ item.department }}
+                    <span class="dot">·</span>
+                    {{ item.time }}
+                  </div>
+                </div>
+                <el-icon style="color:#C0C4CC;font-size:14px"><ArrowRight /></el-icon>
+              </div>
+            </div>
+
+            <!-- 空态 -->
+            <div v-else class="todo-empty">
+              <div class="todo-empty-icon">
+                <el-icon :size="32"><CircleCheck /></el-icon>
+              </div>
+              <div class="todo-empty-text">暂无待办，干得漂亮！</div>
+              <el-button type="primary" size="small">去新建预算表</el-button>
+            </div>
+          </div>
+
+          <!-- 右侧 -->
+          <div class="right-col">
+
+            <!-- 快捷入口 -->
+            <div class="card">
+              <div class="card-title-row">
+                <div class="card-title">快捷操作</div>
+              </div>
+              <div class="quick-grid">
+                <div class="quick-item">
+                  <div class="quick-item-icon"><el-icon :size="18"><Edit /></el-icon></div>
+                  <div class="quick-item-title">新建预算表</div>
+                  <div class="quick-item-desc">创建新的预算编制单</div>
+                </div>
+                <div class="quick-item">
+                  <div class="quick-item-icon" style="background:#fef3e2;color:#E67E22"><el-icon :size="18"><CircleCheck /></el-icon></div>
+                  <div class="quick-item-title">审批中心</div>
+                  <div class="quick-item-desc">处理待审批项</div>
+                </div>
+                <div class="quick-item">
+                  <div class="quick-item-icon" style="background:#e8f4ec;color:#67C23A"><el-icon :size="18"><TrendCharts /></el-icon></div>
+                  <div class="quick-item-title">预算 vs 实际</div>
+                  <div class="quick-item-desc">执行偏差分析</div>
+                </div>
+                <div class="quick-item">
+                  <div class="quick-item-icon" style="background:#f0ecf7;color:#722ED1"><el-icon :size="18"><Connection /></el-icon></div>
+                  <div class="quick-item-title">合并工作台</div>
+                  <div class="quick-item-desc">财务合并与抵消</div>
+                </div>
+                <div class="quick-item">
+                  <div class="quick-item-icon"><el-icon :size="18"><Setting /></el-icon></div>
+                  <div class="quick-item-title">主数据管理</div>
+                  <div class="quick-item-desc">维度、版本、组织维护</div>
+                </div>
+                <div class="quick-item">
+                  <div class="quick-item-icon" style="background:#fde2e2;color:#F56C6C"><el-icon :size="18"><Bell /></el-icon></div>
+                  <div class="quick-item-title">系统公告</div>
+                  <div class="quick-item-desc">重要通知与更新</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 最近操作 -->
+            <div class="card">
+              <div class="card-title-row">
+                <div class="card-title">最近动态</div>
+                <span class="card-link">查看更多</span>
+              </div>
+              <ul class="timeline">
+                <li class="timeline-item" v-for="act in activities" :key="act.id">
+                  <div class="timeline-icon" :class="act.iconClass">
+                    <el-icon v-if="act.type === 'approve'"><CircleCheck /></el-icon>
+                    <el-icon v-else-if="act.type === 'reject'"><Warning /></el-icon>
+                    <el-icon v-else-if="act.type === 'announce'"><Bell /></el-icon>
+                    <el-icon v-else-if="act.type === 'submit'"><EditPen /></el-icon>
+                    <el-icon v-else><Refresh /></el-icon>
+                  </div>
+                  <div>
+                    <div class="timeline-content" :class="{announcement: act.type === 'announce'}">
+                      <span>{{ act.content }}</span>
+                      <a v-if="act.link">查看全文 →</a>
+                    </div>
+                    <div class="timeline-time">{{ act.time }}</div>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+          </div><!-- /right-col -->
+        </section>
+
+      </main><!-- /main-content -->
+    </div><!-- /app-body -->
+  </div><!-- /app-wrapper -->
+</div><!-- /app -->
+
+<!-- Vue 3 + Element Plus JS -->
+<script src="https://unpkg.com/vue@3.4.27/dist/vue.global.prod.js"></script>
+<script src="https://unpkg.com/element-plus@2.7.6/dist/index.full.min.js"></script>
+<script src="https://unpkg.com/@element-plus/icons-vue@2.3.1/dist/index.iife.min.js"></script>
+
+<script>
+const { createApp, ref, reactive, computed } = Vue;
+
+const app = createApp({
+  setup() {
+    // 周期选择
+    const currentPeriod = ref('2026-Q1-budget');
+
+    // 角色切换（演示用）
+    const currentRole = ref('approver');
+
+    // ============ KPI 数据 ============
+    const kpi1 = reactive({ progress: 15, submitted: 12, total: 80 });
+
+    // KPI 卡 2 角色感知
+    const roleKPI = computed(() => {
+      if (currentRole.value === 'approver') {
+        return {
+          label: '待我审批',
+          desc: '审批者视角',
+          count: 5,
+          subtitle: '条审批待处理'
+        };
+      } else {
+        return {
+          label: '我的待提交',
+          desc: '编制者视角',
+          count: 3,
+          subtitle: '条预算待提交'
+        };
+      }
+    });
+
+    const kpi3 = reactive({
+      amount: 1280000.00,
+      formattedAmount: '¥1,280,000.00'
+    });
+
+    const kpi4 = reactive({ count: 2 });
+
+    // ============ 待办数据 ============
+    const activeTodoTab = ref('all');
+    const todoCounts = reactive({ all: 8, approval: 3, submit: 4, returned: 1 });
+
+    const todos = [
+      { id: 1, type: 'approval', urgent: true, title: '张部门年度预算', department: '预算部', time: '2 小时前' },
+      { id: 2, type: 'approval', urgent: false, title: '营销部 Q1 预算调整', department: '营销部', time: '昨天 16:23' },
+      { id: 3, type: 'approval', urgent: false, title: 'IT 资本支出计划', department: 'IT 部', time: '2 天前' },
+      { id: 4, type: 'returned', urgent: false, title: '研发部门研发投入', department: '研发部', time: '3 天前（退回）' },
+      { id: 5, type: 'submit', urgent: false, title: '销售部 Q1 差旅预算', department: '销售部', time: '今天' },
+      { id: 6, type: 'submit', urgent: false, title: '行政部办公费预算', department: '行政部', time: '今天' },
+      { id: 7, type: 'submit', urgent: false, title: '市场部品牌推广费', department: '市场部', time: '1 天前' },
+      { id: 8, type: 'submit', urgent: false, title: '客服部外包费用调整', department: '客服部', time: '3 天前' },
+    ];
+
+    const filteredTodos = computed(() => {
+      if (activeTodoTab.value === 'all') return todos;
+      if (activeTodoTab.value === 'approval') return todos.filter(t => t.type === 'approval');
+      if (activeTodoTab.value === 'submit') return todos.filter(t => t.type === 'submit');
+      if (activeTodoTab.value === 'returned') return todos.filter(t => t.type === 'returned');
+      return todos;
+    });
+
+    // ============ 最近操作 ============
+    const activities = [
+      { id: 1, type: 'approve', iconClass: 'blue', content: '你审批通过了「销售部 Q1 预算」', time: '15 分钟前', link: null },
+      { id: 2, type: 'reject', iconClass: 'red', content: '「产品部年度预算」被退回，请修改后重新提交', time: '2 小时前', link: null },
+      { id: 3, type: 'announce', iconClass: 'orange', content: '【系统公告】2026 Q1 编制截止日期延长 3 天', time: '昨天', link: true },
+      { id: 4, type: 'submit', iconClass: 'green', content: '你已提交「财务部 2026 Q1 预算」', time: '昨天 17:45', link: null },
+      { id: 5, type: 'approve', iconClass: 'blue', content: '周期已切换至 2026 Q1 编制期', time: '3 天前', link: null },
+      { id: 6, type: 'submit', iconClass: 'gray', content: '李总监 将「运营部年度预算」升级为紧急', time: '5 天前', link: null },
+    ];
+
+    return {
+      currentPeriod,
+      currentRole,
+      kpi1,
+      roleKPI,
+      kpi3,
+      kpi4,
+      activeTodoTab,
+      todoCounts,
+      filteredTodos,
+      activities,
+    };
+  }
+});
+
+// 注册 Element Plus
+app.use(ElementPlus);
+// 注册所有图标
+for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+  app.component(key, component);
+}
+app.mount('#app');
+</script>
+</body>
+</html>

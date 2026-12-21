@@ -1,0 +1,6 @@
+## 注意
+- 当前服务是我用保活方式拉起的， 重启电脑或执行`wsl --shutdown` 后需要按上面步骤重新启动 。
+- Docker Desktop 或容器`mysql-dev` 停止时，注册会 500；先执行`docker start mysql-dev` 。
+- 项目在`/mnt/c` 下启动较慢（后端约 12 秒、Vite 约 5 秒），属正常现象。
+- `BpcDev2026x` 只是本地开发密码，正式环境请更换，并把`DB_ALLOW_PUBLIC_KEY_RETRIEVAL` 设为 false、改用 TLS 连接。
+

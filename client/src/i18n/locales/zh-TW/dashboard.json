@@ -1,0 +1,554 @@
+{
+  "app": {
+    "breadcrumb": {
+      "home": "首頁"
+    },
+    "language": {
+      "label": "語言"
+    },
+    "period": {
+      "annualAdj": "2025 年度調整",
+      "q1Actual": "2026 Q1 執行期",
+      "q1Budget": "2026 Q1 編製期",
+      "q2Budget": "2026 Q2 編製期"
+    },
+    "search": {
+      "placeholder": "搜尋預算、審批..."
+    },
+    "tabs": {
+      "close": "關閉"
+    },
+    "user": {
+      "avatar": "張",
+      "name": "張經理"
+    }
+  },
+  "dashboard": {
+    "activity": {
+      "emptyTitle": "暫無動態",
+      "items": {
+        "a1": "你審批通過了「銷售部 Q1 預算」",
+        "a2": "「產品部年度預算」被退回，請修改",
+        "a3": "【系統公告】2026 Q1 編製截止日期延長 3 天",
+        "a4": "你已提交「財務部 2026 Q1 預算」",
+        "a5": "週期已切換至 2026 Q1 編製期"
+      },
+      "readMore": "查看全文 →",
+      "title": "最近動態",
+      "viewMore": "查看更多"
+    },
+    "dept": {
+      "admin": "行政部",
+      "budget": "預算部",
+      "consolidation": "財務合併部",
+      "finance": "財務部",
+      "hr": "HR 部",
+      "it": "IT 部",
+      "marketing": "市場部",
+      "ops": "運營部",
+      "product": "產品部",
+      "rd": "研發部",
+      "sales": "銷售部"
+    },
+    "error": {
+      "default": "資料載入失敗",
+      "retryBtn": "重試"
+    },
+    "kpi": {
+      "card1": {
+        "desc": "整體進度",
+        "subtitle": "已提交 {a} / {b} 項",
+        "title": "2026 Q1 編製期"
+      },
+      "card2": {
+        "approver": {
+          "desc": "審批者視角",
+          "subtitle": "條審批待處理",
+          "title": "待我審批"
+        },
+        "submitter": {
+          "desc": "編製者視角",
+          "subtitle": "條預算待提交",
+          "title": "我的待提交"
+        }
+      },
+      "card3": {
+        "desc": "當前週期累計提交",
+        "subtitle": "¥ 單位 · CNY",
+        "title": "已提交總額"
+      },
+      "card4": {
+        "desc": "需關注條目",
+        "subtitle": "{n} 條需關注，請及時處理",
+        "subtitleNone": "暫無告警",
+        "title": "超預算 / 告警"
+      }
+    },
+    "pages": {
+      "actual": "預算 vs 實際",
+      "announcement": "系統公告",
+      "approval": "審批中心",
+      "budget": "預算編製",
+      "consolidation": "合併工作台",
+      "dashboard": "工作台",
+      "masterdata": "主資料管理"
+    },
+    "progress": {
+      "col": {
+        "count": "已提交 / 應提交",
+        "department": "部門",
+        "progress": "進度",
+        "status": "狀態"
+      },
+      "empty": {
+        "action": "返回概覽",
+        "title": "暫無可展示的部門預算進度"
+      },
+      "legend": {
+        "completed": "已完成 · 深綠",
+        "low": "進度偏低 · 橙",
+        "normal": "正常 · 深藍",
+        "over": "超預算 · 紅"
+      },
+      "stats": {
+        "completed": "已完成",
+        "low": "進度偏低",
+        "over": "超預算"
+      },
+      "status": {
+        "complete": "已完成",
+        "low": "進度偏低",
+        "normal": "正常",
+        "overbudget": "超預算"
+      },
+      "subtitle": "各部門編製完成情況",
+      "title": "預算進度"
+    },
+    "quick": {
+      "items": {
+        "actual": {
+          "desc": "執行偏差分析",
+          "title": "預算 vs 實際"
+        },
+        "announce": {
+          "desc": "重要通知與更新",
+          "title": "系統公告"
+        },
+        "approval": {
+          "desc": "處理待審批項",
+          "title": "審批中心"
+        },
+        "consolidation": {
+          "desc": "財務合併與抵銷",
+          "title": "合併工作台"
+        },
+        "masterdata": {
+          "desc": "維度、版本、組織維護",
+          "title": "主資料管理"
+        },
+        "newBudget": {
+          "desc": "建立新的預算編製單",
+          "title": "新建預算表"
+        }
+      },
+      "title": "快捷操作"
+    },
+    "role": {
+      "approver": "審批者視角",
+      "demo": "KPI 卡 2 演示：",
+      "submitter": "編製者視角"
+    },
+    "sidebar": {
+      "approvalCenter": "審批中心",
+      "budget": "預算編製",
+      "budgetVsActual": "預算 vs 實際",
+      "consolidation": "合併工作台",
+      "dashboard": "工作台",
+      "masterData": "主資料管理"
+    },
+    "tabs": {
+      "overview": "概覽",
+      "progress": "預算進度"
+    },
+    "time": {
+      "15m": "15 分鐘前",
+      "1w": "1 週前",
+      "2d": "2 天前",
+      "2h": "2 小時前",
+      "3d": "3 天前",
+      "4d": "4 天前",
+      "5d": "5 天前",
+      "6d": "6 天前",
+      "yesterday": "昨天",
+      "yesterday1623": "昨天 16:23",
+      "yesterday1745": "昨天 17:45"
+    },
+    "todo": {
+      "badge": {
+        "approval": "審批",
+        "returned": "退回",
+        "submit": "編製",
+        "urgent": "緊急"
+      },
+      "emptyAction": "去新建預算表",
+      "emptyTitle": "暫無待辦，幹得漂亮！",
+      "items": {
+        "t1": "張部門年度預算",
+        "t2": "營銷部 Q1 預算調整",
+        "t3": "IT 資本支出計劃",
+        "t4": "研發部門研發投入",
+        "t5": "市場部年度推廣預算",
+        "t6": "行政部辦公費用預算",
+        "t7": "財務部折舊預算",
+        "t8": "人力資源招聘預算"
+      },
+      "tabAll": "全部",
+      "tabApproval": "待審批",
+      "tabReturned": "被退回",
+      "tabSubmit": "待提交",
+      "title": "我的待辦",
+      "viewAll": "查看全部 →"
+    },
+    "topbar": {
+      "appName": "BPC 預算管理系統",
+      "userFallback": "使用者"
+    }
+  },
+  "placeholder": {
+    "desc": "該模組功能將在後續迭代中實現",
+    "hint": "佔位頁面 · 僅用於演示頁籤導航"
+  },
+  "system": {
+    "nav": {
+      "group": "系統管理",
+      "users": "使用者管理",
+      "roles": "角色與權限",
+      "organizations": "組織架構",
+      "cycles": "預算週期"
+    },
+    "common": {
+      "search": "查詢",
+      "reset": "重設",
+      "create": "新增",
+      "edit": "編輯",
+      "delete": "刪除",
+      "save": "儲存",
+      "cancel": "取消",
+      "confirm": "確定",
+      "close": "關閉",
+      "actions": "操作",
+      "status": "狀態",
+      "enabled": "啟用",
+      "disabled": "停用",
+      "all": "全部",
+      "loading": "載入中...",
+      "empty": "暫無資料",
+      "retry": "重試",
+      "total": "共 {n} 筆",
+      "pageSize": "每頁",
+      "prev": "上一頁",
+      "next": "下一頁",
+      "page": "第 {n} 頁",
+      "pleaseSelect": "請選擇",
+      "saved": "已儲存",
+      "noPermission": "沒有該操作的權限",
+      "deleteTitle": "刪除確認",
+      "yes": "是",
+      "no": "否",
+      "required": "必填項不能為空",
+      "fixErrors": "請先修正標紅的欄位",
+      "tooLong": "不能超過 {max} 個字元",
+      "nameHint": "必填，最多 {max} 個字元",
+      "keywordPlaceholder": "輸入關鍵字搜尋"
+    },
+    "users": {
+      "email": "電子郵件",
+      "displayName": "顯示名稱",
+      "organization": "所屬組織",
+      "roles": "角色",
+      "lastLogin": "最近登入",
+      "createdAt": "建立時間",
+      "createTitle": "新增使用者",
+      "editTitle": "編輯使用者",
+      "assignTitle": "指派角色",
+      "resetTitle": "重設密碼",
+      "password": "登入密碼",
+      "newPassword": "新密碼",
+      "confirmPassword": "確認新密碼",
+      "operatorPassword": "我的登入密碼",
+      "operatorPasswordHint": "重設密碼需再次驗證操作人密碼",
+      "passwordHint": "至少 8 位，需包含字母與數字",
+      "emailHint": "信箱即登入帳號，建立後不可修改",
+      "emailPlaceholder": "例如 zhangsan@example.com",
+      "emailInvalid": "信箱格式不正確",
+      "emailLocked": "信箱作為登入帳號，不可修改",
+      "roleRequired": "至少選擇一個角色",
+      "noRoles": "未指派角色",
+      "statusPlaceholder": "全部狀態",
+      "rolePlaceholder": "全部角色",
+      "orgPlaceholder": "全部組織",
+      "includeSubtree": "含子組織",
+      "deleteConfirm": "確定刪除使用者「{name}」嗎？",
+      "resetSuccess": "密碼已重設",
+      "createSuccess": "使用者已建立",
+      "updateSuccess": "使用者已更新",
+      "assignSuccess": "角色已更新",
+      "emailDuplicate": "電子郵件已被使用",
+      "selfDisable": "不能停用自己",
+      "passwordMismatch": "兩次輸入的新密碼不一致"
+    },
+    "roles": {
+      "name": "角色名稱",
+      "code": "角色代碼",
+      "description": "描述",
+      "type": "類型",
+      "builtIn": "內建",
+      "custom": "自訂",
+      "baseScope": "基礎範圍",
+      "userCount": "使用者數",
+      "dimensionCount": "維度數",
+      "version": "設定版本",
+      "createTitle": "新增角色",
+      "editTitle": "編輯角色",
+      "configPermission": "設定權限",
+      "deleteConfirm": "確定刪除角色「{name}」嗎？",
+      "createSuccess": "角色已建立",
+      "updateSuccess": "角色已更新",
+      "deleteSuccess": "角色已刪除",
+      "codeHint": "2–50 位，字母或數字開頭，可含底線、連字號，區分大小寫",
+      "codePlaceholder": "例如 budget_viewer",
+      "codeInvalid": "角色編碼需以字母或數字開頭，只能包含字母、數字、底線與連字號（2–50 位）",
+      "builtInReadonly": "內建角色不可刪除",
+      "statusPlaceholder": "全部狀態"
+    },
+    "orgs": {
+      "name": "組織名稱",
+      "code": "組織代碼",
+      "type": "類型",
+      "company": "公司",
+      "department": "部門",
+      "leader": "負責人",
+      "memberCount": "成員數",
+      "level": "層級",
+      "addRoot": "新增根組織",
+      "addChild": "新增子組織",
+      "editTitle": "編輯組織",
+      "moveTitle": "移動組織",
+      "moveTarget": "移動到",
+      "rootOption": "作為根組織",
+      "disable": "停用",
+      "enable": "啟用",
+      "deleteConfirm": "確定刪除組織「{name}」嗎？",
+      "createSuccess": "組織已建立",
+      "updateSuccess": "組織已更新",
+      "moveSuccess": "組織已移動",
+      "statusSuccess": "組織狀態已更新",
+      "deleteSuccess": "組織已刪除",
+      "searchPlaceholder": "搜尋組織名稱或代碼",
+      "noLeader": "未設定",
+      "typeLocked": "組織類型與上級建立後不可修改",
+      "codeHint": "2–50 位，字母或數字開頭，可含底線、連字號，區分大小寫",
+      "codePlaceholder": "例如 hq_finance",
+      "codeInvalid": "組織編碼需以字母或數字開頭，只能包含字母、數字、底線與連字號（2–50 位）",
+      "codeLocked": "編碼建立後不可修改"
+    },
+    "cycles": {
+      "name": "週期名稱",
+      "code": "週期代碼",
+      "period": "起訖日期",
+      "startDate": "開始日期",
+      "endDate": "結束日期",
+      "current": "目前週期",
+      "setCurrent": "設為目前",
+      "unsetCurrent": "取消目前",
+      "createTitle": "新增預算週期",
+      "editTitle": "編輯預算週期",
+      "statusDraft": "草稿",
+      "statusOpen": "進行中",
+      "statusLocked": "已鎖定",
+      "statusClosed": "已關閉",
+      "open": "開啟",
+      "lock": "鎖定",
+      "close": "關閉",
+      "editOnlyDraft": "僅草稿狀態可編輯",
+      "setCurrentOnlyOpen": "只有進行中的週期可設為目前",
+      "deleteConfirm": "確定刪除週期「{name}」嗎？",
+      "createSuccess": "週期已建立",
+      "updateSuccess": "週期已更新",
+      "statusSuccess": "週期狀態已更新",
+      "currentSuccess": "目前週期已更新",
+      "deleteSuccess": "週期已刪除",
+      "statusPlaceholder": "全部狀態",
+      "yearPlaceholder": "全部年度",
+      "startPlaceholder": "開始日期",
+      "dateOrder": "開始日期不能晚於結束日期",
+      "codeHint": "2–50 位，字母或數字開頭，可含底線、連字號，區分大小寫",
+      "codePlaceholder": "例如 fy2030",
+      "codeInvalid": "週期編碼需以字母或數字開頭，只能包含字母、數字、底線與連字號（2–50 位）",
+      "dateHint": "必填，開始日期不能晚於結束日期"
+    },
+    "drawer": {
+      "title": "設定權限",
+      "subtitle": "{name} · {code}",
+      "reset": "重設",
+      "save": "儲存",
+      "saving": "儲存中...",
+      "unsaved": "有未儲存的修改",
+      "tabPerm": "權限指派",
+      "tabScope": "資料範圍",
+      "subFunc": "功能權限",
+      "subField": "欄位權限",
+      "searchMenu": "搜尋選單...",
+      "searchField": "搜尋欄位名稱...",
+      "searchDim": "搜尋維度名稱或值...",
+      "filterAll": "全部",
+      "filterGranted": "已授權",
+      "filterNone": "未授權",
+      "filterConfigured": "已設定",
+      "filterUnconfigured": "未設定",
+      "actionName": "操作名稱",
+      "fieldName": "欄位名稱",
+      "grant": "授權",
+      "view": "檢視",
+      "mask": "遮罩",
+      "edit": "編輯",
+      "export": "匯出",
+      "funcStat": "已授權 {a} / {b} 項",
+      "fieldRuleHint": "連動規則：取消「檢視」後，該欄位的遮罩、編輯、匯出自動收回；「遮罩」與「編輯」互斥；表頭核取方塊只作用於目前篩選結果。",
+      "baseScope": "基礎資料範圍",
+      "baseScopeTip": "決定業務資料的列級可見範圍",
+      "baseScopeLocked": "內建角色的基礎範圍不可修改",
+      "dimScope": "業務維度範圍",
+      "dimScopeTip": "依維度組合「包含 / 排除」，與基礎範圍疊加生效",
+      "defaultInclude": "未設定維度預設包含",
+      "defaultExclude": "未設定維度預設排除",
+      "operatorInclude": "包含",
+      "operatorExclude": "排除",
+      "modeAll": "全部",
+      "modeExplicit": "指定值",
+      "modeAllExcept": "排除指定值",
+      "selectedCount": "已選 {n} 項",
+      "dimStats": "{a} / {b} 個維度已設定",
+      "unconfigured": "未設定",
+      "configured": "已設定",
+      "disabledTitle": "以下目錄項已停用",
+      "disabledHint": "停用的授權只能原樣保留，不能新增或移除",
+      "disabledFunction": "功能權限",
+      "disabledField": "欄位權限",
+      "disabledDimension": "維度",
+      "disabledValue": "維度值",
+      "noMenus": "該模組下沒有選單",
+      "noFields": "該選單下沒有欄位",
+      "noDimensions": "沒有符合的維度",
+      "noActions": "該選單下沒有操作",
+      "saved": "權限設定已儲存",
+      "unchanged": "沒有變化，無需儲存",
+      "conflict": "設定已被他人修改，已為你重新載入最新版本",
+      "readOnly": "該角色不可修改權限設定",
+      "superAdminReadOnly": "超級管理員預設擁有全部權限，設定唯讀",
+      "loadFailed": "權限設定載入失敗",
+      "prev": "上一頁",
+      "next": "下一頁",
+      "keepDisabled": "已停用項保留",
+      "selectAll": "全選",
+      "clearAll": "清除",
+      "valuePage": "第 {n} 頁",
+      "valueRequired": "選擇「指定值 / 排除指定值」時至少選擇一個值",
+      "collapse": "收合",
+      "expand": "展開"
+    },
+    "errors": {
+      "forbidden": "沒有存取該頁面的權限",
+      "forbiddenHint": "如需存取，請聯絡管理員為你的角色指派對應權限",
+      "backHome": "返回工作台",
+      "loadFailed": "資料載入失敗",
+      "saveFailed": "儲存失敗",
+      "operationFailed": "操作失敗"
+    },
+    "scope": {
+      "self": "僅本人",
+      "org": "本組織",
+      "subtree": "本組織及下級",
+      "all": "全部資料"
+    }
+  },
+  "permissionCatalog": {
+    "module": {
+      "systemManage": "系統管理"
+    },
+    "menu": {
+      "systemUsers": "使用者管理",
+      "systemRoles": "角色與權限",
+      "systemOrgs": "組織架構",
+      "systemCycles": "預算週期",
+      "systemParams": "系統參數",
+      "systemAudit": "日誌稽核"
+    },
+    "action": {
+      "userRead": "檢視使用者",
+      "userCreate": "新增使用者",
+      "userUpdate": "編輯使用者",
+      "userResetPassword": "重設密碼",
+      "roleRead": "檢視角色",
+      "roleCreate": "新增角色",
+      "roleUpdate": "編輯角色",
+      "roleDelete": "刪除角色",
+      "roleAssignPerm": "指派權限",
+      "orgRead": "檢視組織",
+      "orgCreate": "新增組織",
+      "orgUpdate": "編輯組織",
+      "orgMove": "移動組織",
+      "orgStatus": "啟停組織",
+      "orgDelete": "刪除組織",
+      "cycleRead": "檢視週期",
+      "cycleCreate": "新增週期",
+      "cycleUpdate": "編輯週期",
+      "cycleDelete": "刪除週期",
+      "cycleStatus": "變更週期狀態",
+      "cycleSetCurrent": "設定目前週期",
+      "paramRead": "檢視參數",
+      "paramUpdate": "修改參數",
+      "auditRead": "檢視日誌"
+    },
+    "field": {
+      "userName": "使用者姓名",
+      "userPhone": "手機號",
+      "userIdCard": "身分證號",
+      "userBankAccount": "銀行帳號",
+      "userOrganization": "所屬組織",
+      "userCreatedAt": "建立時間",
+      "roleName": "角色名稱",
+      "roleCode": "角色代碼",
+      "roleDataScope": "資料範圍",
+      "orgName": "組織名稱",
+      "orgCode": "組織代碼",
+      "orgLeader": "負責人",
+      "orgMemberCount": "成員數",
+      "cycleName": "週期名稱",
+      "cycleCode": "週期代碼",
+      "cyclePeriod": "起訖日期",
+      "cycleStatus": "週期狀態",
+      "cycleIsCurrent": "目前週期",
+      "paramGroup": "參數分組",
+      "paramKey": "參數鍵",
+      "paramValue": "參數值",
+      "paramUpdatedAt": "更新時間",
+      "auditActor": "操作人",
+      "auditAction": "操作",
+      "auditTarget": "對象",
+      "auditResult": "結果",
+      "auditIp": "IP",
+      "auditCreatedAt": "時間"
+    },
+    "dimension": {
+      "region": "區域",
+      "product": "產品線",
+      "customerLevel": "客戶等級",
+      "projectType": "專案類型",
+      "region.desc": "依地理區域劃分的業務範圍",
+      "product.desc": "依產品線劃分的業務範圍",
+      "customerLevel.desc": "依客戶等級劃分的業務範圍",
+      "projectType.desc": "依專案類型劃分的業務範圍"
+    }
+  }
+}

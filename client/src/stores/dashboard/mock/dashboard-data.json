@@ -1,0 +1,136 @@
+{
+  "userRole": "approver",
+  "defaultPeriodId": "q1-budget",
+  "periods": [
+    { "id": "q1-budget", "labelKey": "app.period.q1Budget" },
+    { "id": "q1-actual", "labelKey": "app.period.q1Actual" },
+    { "id": "q2-budget", "labelKey": "app.period.q2Budget" },
+    { "id": "2025-adj", "labelKey": "app.period.annualAdj" }
+  ],
+  "dataByPeriod": {
+    "q1-budget": {
+      "progress": { "total": 80, "submitted": 12, "percentage": 15 },
+      "approver": { "kpi": { "primaryCount": 5, "submittedTotal": 1280000, "alertCount": 2 } },
+      "submitter": { "kpi": { "primaryCount": 3, "submittedTotal": 640000, "alertCount": 1 } },
+      "todos": [
+        { "id": "1", "type": "approval", "titleKey": "dashboard.todo.items.t1", "departmentKey": "dashboard.dept.budget", "timeKey": "dashboard.time.2h", "urgency": true, "targetRoute": "/placeholder/todo/1" },
+        { "id": "2", "type": "approval", "titleKey": "dashboard.todo.items.t2", "departmentKey": "dashboard.dept.marketing", "timeKey": "dashboard.time.yesterday1623", "targetRoute": "/placeholder/todo/2" },
+        { "id": "3", "type": "approval", "titleKey": "dashboard.todo.items.t3", "departmentKey": "dashboard.dept.it", "timeKey": "dashboard.time.2d", "targetRoute": "/placeholder/todo/3" },
+        { "id": "4", "type": "returned", "titleKey": "dashboard.todo.items.t4", "departmentKey": "dashboard.dept.rd", "timeKey": "dashboard.time.3d", "targetRoute": "/placeholder/todo/4" },
+        { "id": "5", "type": "submit", "titleKey": "dashboard.todo.items.t5", "departmentKey": "dashboard.dept.marketing", "timeKey": "dashboard.time.4d", "targetRoute": "/placeholder/todo/5" },
+        { "id": "6", "type": "submit", "titleKey": "dashboard.todo.items.t6", "departmentKey": "dashboard.dept.admin", "timeKey": "dashboard.time.5d", "targetRoute": "/placeholder/todo/6" },
+        { "id": "7", "type": "submit", "titleKey": "dashboard.todo.items.t7", "departmentKey": "dashboard.dept.finance", "timeKey": "dashboard.time.6d", "targetRoute": "/placeholder/todo/7" },
+        { "id": "8", "type": "submit", "titleKey": "dashboard.todo.items.t8", "departmentKey": "dashboard.dept.hr", "timeKey": "dashboard.time.1w", "targetRoute": "/placeholder/todo/8" }
+      ],
+      "quickActions": [
+        { "id": "new-budget", "icon": "edit", "titleKey": "dashboard.quick.items.newBudget.title", "descKey": "dashboard.quick.items.newBudget.desc", "targetRoute": "/placeholder/budget" },
+        { "id": "approval", "icon": "check", "titleKey": "dashboard.quick.items.approval.title", "descKey": "dashboard.quick.items.approval.desc", "targetRoute": "/placeholder/approval-center" },
+        { "id": "actual", "icon": "trend", "titleKey": "dashboard.quick.items.actual.title", "descKey": "dashboard.quick.items.actual.desc", "targetRoute": "/placeholder/budget-vs-actual" },
+        { "id": "consolidation", "icon": "grid", "titleKey": "dashboard.quick.items.consolidation.title", "descKey": "dashboard.quick.items.consolidation.desc", "targetRoute": "/placeholder/consolidation" },
+        { "id": "master-data", "icon": "settings", "titleKey": "dashboard.quick.items.masterdata.title", "descKey": "dashboard.quick.items.masterdata.desc", "targetRoute": "/placeholder/master-data" },
+        { "id": "announcement", "icon": "bell", "titleKey": "dashboard.quick.items.announce.title", "descKey": "dashboard.quick.items.announce.desc", "targetRoute": "/placeholder/announcement" }
+      ],
+      "activities": [
+        { "id": "a1", "type": "approval-passed", "titleKey": "dashboard.activity.items.a1", "timeKey": "dashboard.time.15m" },
+        { "id": "a2", "type": "approval-rejected", "titleKey": "dashboard.activity.items.a2", "timeKey": "dashboard.time.2h" },
+        { "id": "a3", "type": "announcement", "titleKey": "dashboard.activity.items.a3", "timeKey": "dashboard.time.yesterday", "announcementId": "1" },
+        { "id": "a4", "type": "submitted", "titleKey": "dashboard.activity.items.a4", "timeKey": "dashboard.time.yesterday1745" },
+        { "id": "a5", "type": "period-switch", "titleKey": "dashboard.activity.items.a5", "timeKey": "dashboard.time.3d" }
+      ],
+      "departmentProgress": [
+        { "nameKey": "dashboard.dept.sales", "progress": 78, "submitted": 14, "total": 18, "status": "normal" },
+        { "nameKey": "dashboard.dept.marketing", "progress": 52, "submitted": 11, "total": 21, "status": "normal" },
+        { "nameKey": "dashboard.dept.it", "progress": 100, "submitted": 8, "total": 8, "status": "complete" },
+        { "nameKey": "dashboard.dept.rd", "progress": 33, "submitted": 6, "total": 18, "status": "low" },
+        { "nameKey": "dashboard.dept.product", "progress": 60, "submitted": 9, "total": 15, "status": "normal" },
+        { "nameKey": "dashboard.dept.ops", "progress": 95, "submitted": 17, "total": 18, "status": "normal" },
+        { "nameKey": "dashboard.dept.consolidation", "progress": 28, "submitted": 3, "total": 11, "status": "overbudget" },
+        { "nameKey": "dashboard.dept.hr", "progress": 100, "submitted": 5, "total": 5, "status": "complete" }
+      ]
+    },
+    "q1-actual": {
+      "progress": { "total": 40, "submitted": 40, "percentage": 100 },
+      "approver": { "kpi": { "primaryCount": 0, "submittedTotal": 2100000, "alertCount": 1 } },
+      "submitter": { "kpi": { "primaryCount": 0, "submittedTotal": 1500000, "alertCount": 0 } },
+      "todos": [
+        { "id": "21", "type": "approval", "titleKey": "dashboard.todo.items.t2", "departmentKey": "dashboard.dept.marketing", "timeKey": "dashboard.time.yesterday1623", "targetRoute": "/placeholder/todo/21" },
+        { "id": "22", "type": "submit", "titleKey": "dashboard.todo.items.t7", "departmentKey": "dashboard.dept.finance", "timeKey": "dashboard.time.6d", "targetRoute": "/placeholder/todo/22" }
+      ],
+      "quickActions": [
+        { "id": "new-budget", "icon": "edit", "titleKey": "dashboard.quick.items.newBudget.title", "descKey": "dashboard.quick.items.newBudget.desc", "targetRoute": "/placeholder/budget" },
+        { "id": "approval", "icon": "check", "titleKey": "dashboard.quick.items.approval.title", "descKey": "dashboard.quick.items.approval.desc", "targetRoute": "/placeholder/approval-center" },
+        { "id": "actual", "icon": "trend", "titleKey": "dashboard.quick.items.actual.title", "descKey": "dashboard.quick.items.actual.desc", "targetRoute": "/placeholder/budget-vs-actual" },
+        { "id": "consolidation", "icon": "grid", "titleKey": "dashboard.quick.items.consolidation.title", "descKey": "dashboard.quick.items.consolidation.desc", "targetRoute": "/placeholder/consolidation" },
+        { "id": "master-data", "icon": "settings", "titleKey": "dashboard.quick.items.masterdata.title", "descKey": "dashboard.quick.items.masterdata.desc", "targetRoute": "/placeholder/master-data" },
+        { "id": "announcement", "icon": "bell", "titleKey": "dashboard.quick.items.announce.title", "descKey": "dashboard.quick.items.announce.desc", "targetRoute": "/placeholder/announcement" }
+      ],
+      "activities": [
+        { "id": "a31", "type": "approval-passed", "titleKey": "dashboard.activity.items.a1", "timeKey": "dashboard.time.2d" },
+        { "id": "a32", "type": "period-switch", "titleKey": "dashboard.activity.items.a5", "timeKey": "dashboard.time.1w" }
+      ],
+      "departmentProgress": [
+        { "nameKey": "dashboard.dept.sales", "progress": 100, "submitted": 18, "total": 18, "status": "complete" },
+        { "nameKey": "dashboard.dept.it", "progress": 100, "submitted": 8, "total": 8, "status": "complete" },
+        { "nameKey": "dashboard.dept.rd", "progress": 100, "submitted": 18, "total": 18, "status": "complete" },
+        { "nameKey": "dashboard.dept.consolidation", "progress": 100, "submitted": 11, "total": 11, "status": "complete" }
+      ]
+    },
+    "q2-budget": {
+      "progress": { "total": 64, "submitted": 20, "percentage": 31 },
+      "approver": { "kpi": { "primaryCount": 2, "submittedTotal": 860000, "alertCount": 0 } },
+      "submitter": { "kpi": { "primaryCount": 5, "submittedTotal": 420000, "alertCount": 3 } },
+      "todos": [
+        { "id": "41", "type": "approval", "titleKey": "dashboard.todo.items.t1", "departmentKey": "dashboard.dept.budget", "timeKey": "dashboard.time.15m", "urgency": true, "targetRoute": "/placeholder/todo/41" },
+        { "id": "42", "type": "returned", "titleKey": "dashboard.todo.items.t4", "departmentKey": "dashboard.dept.rd", "timeKey": "dashboard.time.2d", "targetRoute": "/placeholder/todo/42" },
+        { "id": "43", "type": "submit", "titleKey": "dashboard.todo.items.t5", "departmentKey": "dashboard.dept.marketing", "timeKey": "dashboard.time.3d", "targetRoute": "/placeholder/todo/43" },
+        { "id": "44", "type": "submit", "titleKey": "dashboard.todo.items.t8", "departmentKey": "dashboard.dept.hr", "timeKey": "dashboard.time.1w", "targetRoute": "/placeholder/todo/44" }
+      ],
+      "quickActions": [
+        { "id": "new-budget", "icon": "edit", "titleKey": "dashboard.quick.items.newBudget.title", "descKey": "dashboard.quick.items.newBudget.desc", "targetRoute": "/placeholder/budget" },
+        { "id": "approval", "icon": "check", "titleKey": "dashboard.quick.items.approval.title", "descKey": "dashboard.quick.items.approval.desc", "targetRoute": "/placeholder/approval-center" },
+        { "id": "actual", "icon": "trend", "titleKey": "dashboard.quick.items.actual.title", "descKey": "dashboard.quick.items.actual.desc", "targetRoute": "/placeholder/budget-vs-actual" },
+        { "id": "consolidation", "icon": "grid", "titleKey": "dashboard.quick.items.consolidation.title", "descKey": "dashboard.quick.items.consolidation.desc", "targetRoute": "/placeholder/consolidation" },
+        { "id": "master-data", "icon": "settings", "titleKey": "dashboard.quick.items.masterdata.title", "descKey": "dashboard.quick.items.masterdata.desc", "targetRoute": "/placeholder/master-data" },
+        { "id": "announcement", "icon": "bell", "titleKey": "dashboard.quick.items.announce.title", "descKey": "dashboard.quick.items.announce.desc", "targetRoute": "/placeholder/announcement" }
+      ],
+      "activities": [
+        { "id": "a41", "type": "approval-rejected", "titleKey": "dashboard.activity.items.a2", "timeKey": "dashboard.time.2h" },
+        { "id": "a42", "type": "submitted", "titleKey": "dashboard.activity.items.a4", "timeKey": "dashboard.time.yesterday1745" },
+        { "id": "a43", "type": "period-switch", "titleKey": "dashboard.activity.items.a5", "timeKey": "dashboard.time.3d" }
+      ],
+      "departmentProgress": [
+        { "nameKey": "dashboard.dept.sales", "progress": 45, "submitted": 9, "total": 20, "status": "low" },
+        { "nameKey": "dashboard.dept.marketing", "progress": 30, "submitted": 6, "total": 20, "status": "low" },
+        { "nameKey": "dashboard.dept.product", "progress": 70, "submitted": 14, "total": 20, "status": "normal" },
+        { "nameKey": "dashboard.dept.ops", "progress": 100, "submitted": 12, "total": 12, "status": "complete" },
+        { "nameKey": "dashboard.dept.consolidation", "progress": 18, "submitted": 2, "total": 11, "status": "overbudget" }
+      ]
+    },
+    "2025-adj": {
+      "progress": { "total": 30, "submitted": 9, "percentage": 30 },
+      "approver": { "kpi": { "primaryCount": 1, "submittedTotal": 320000, "alertCount": 0 } },
+      "submitter": { "kpi": { "primaryCount": 2, "submittedTotal": 180000, "alertCount": 0 } },
+      "todos": [
+        { "id": "61", "type": "approval", "titleKey": "dashboard.todo.items.t3", "departmentKey": "dashboard.dept.it", "timeKey": "dashboard.time.3d", "targetRoute": "/placeholder/todo/61" },
+        { "id": "62", "type": "submit", "titleKey": "dashboard.todo.items.t6", "departmentKey": "dashboard.dept.admin", "timeKey": "dashboard.time.5d", "targetRoute": "/placeholder/todo/62" }
+      ],
+      "quickActions": [
+        { "id": "new-budget", "icon": "edit", "titleKey": "dashboard.quick.items.newBudget.title", "descKey": "dashboard.quick.items.newBudget.desc", "targetRoute": "/placeholder/budget" },
+        { "id": "approval", "icon": "check", "titleKey": "dashboard.quick.items.approval.title", "descKey": "dashboard.quick.items.approval.desc", "targetRoute": "/placeholder/approval-center" },
+        { "id": "actual", "icon": "trend", "titleKey": "dashboard.quick.items.actual.title", "descKey": "dashboard.quick.items.actual.desc", "targetRoute": "/placeholder/budget-vs-actual" },
+        { "id": "consolidation", "icon": "grid", "titleKey": "dashboard.quick.items.consolidation.title", "descKey": "dashboard.quick.items.consolidation.desc", "targetRoute": "/placeholder/consolidation" },
+        { "id": "master-data", "icon": "settings", "titleKey": "dashboard.quick.items.masterdata.title", "descKey": "dashboard.quick.items.masterdata.desc", "targetRoute": "/placeholder/master-data" },
+        { "id": "announcement", "icon": "bell", "titleKey": "dashboard.quick.items.announce.title", "descKey": "dashboard.quick.items.announce.desc", "targetRoute": "/placeholder/announcement" }
+      ],
+      "activities": [
+        { "id": "a51", "type": "announcement", "titleKey": "dashboard.activity.items.a3", "timeKey": "dashboard.time.yesterday", "announcementId": "1" },
+        { "id": "a52", "type": "approval-passed", "titleKey": "dashboard.activity.items.a1", "timeKey": "dashboard.time.4d" }
+      ],
+      "departmentProgress": [
+        { "nameKey": "dashboard.dept.finance", "progress": 40, "submitted": 4, "total": 10, "status": "low" },
+        { "nameKey": "dashboard.dept.admin", "progress": 66, "submitted": 4, "total": 6, "status": "normal" },
+        { "nameKey": "dashboard.dept.budget", "progress": 100, "submitted": 5, "total": 5, "status": "complete" }
+      ]
+    }
+  }
+}

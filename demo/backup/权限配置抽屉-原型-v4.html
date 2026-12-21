@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>角色与权限 · 操作权限抽屉原型 v2</title>
+<style>
+:root{
+  --primary:#409eff;--primary-light:#ecf5ff;--primary-dark:#337ecc;
+  --exclude:#e6a23c;--exclude-light:#fdf6ec;--exclude-border:#f5dab1;
+  --text:#303133;--text-2:#606266;--text-3:#909399;--text-4:#c0c4cc;
+  --border:#e4e7ed;--border-light:#ebeef5;--input-border:#dcdfe6;
+  --bg:#f5f7fa;--bg-white:#fff;--danger:#f56c6c;
+  --radius:4px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-size:14px;height:100vh;overflow:hidden}
+button{font-family:inherit}
+.demo-note{position:fixed;left:16px;top:12px;font-size:12px;color:var(--text-3);z-index:5}
+
+/* ===== 抽屉骨架 ===== */
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(800px,100%);background:var(--bg-white);box-shadow:-2px 0 12px rgba(0,0,0,.12);display:flex;flex-direction:column}
+.drawer__header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border-light);flex-shrink:0}
+.drawer__title{font-size:16px;font-weight:600;display:flex;align-items:baseline;gap:10px}
+.drawer__sub{font-size:12px;font-weight:400;color:var(--text-3)}
+.drawer__actions{display:flex;align-items:center;gap:10px}
+.drawer__close{border:none;background:none;font-size:16px;color:var(--text-3);cursor:pointer;padding:4px 6px;border-radius:3px}
+.drawer__close:hover{color:var(--primary);background:var(--bg)}
+
+/* ===== 主 Tab ===== */
+.main-tabs{display:flex;border-bottom:1px solid var(--border-light);padding:0 20px;flex-shrink:0}
+.main-tab{padding:13px 22px;cursor:pointer;color:var(--text);position:relative;user-select:none;transition:color .2s}
+.main-tab:hover{color:var(--primary)}
+.main-tab.active{color:var(--primary);font-weight:800}
+.main-tab.active::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--primary);border-radius:1px}
+
+.drawer__body{flex:1;min-height:0;display:flex}
+.panel{display:none;flex:1;min-height:0}
+.panel.active{display:flex}
+
+/* ===== 权限分配：左侧 ===== */
+.perm-aside{width:236px;flex-shrink:0;border-right:1px solid var(--border-light);background:#fafafa;display:flex;flex-direction:column;min-height:0}
+.aside-filter{padding:12px 12px 10px;border-bottom:1px solid var(--border-light);display:flex;flex-direction:column;gap:8px}
+.module-select{width:100%;padding:7px 30px 7px 10px;border:1px solid var(--input-border);border-radius:var(--radius);background:var(--bg-white);font-size:14px;color:var(--text);cursor:pointer;outline:none;appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23909399' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;transition:border-color .2s}
+.module-select:hover,.module-select:focus{border-color:var(--primary)}
+.menu-list{flex:1;overflow-y:auto;padding:6px 0 8px;min-height:0}
+.menu-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;cursor:pointer;color:var(--text);border-left:3px solid transparent;transition:background .15s,color .15s;user-select:none}
+.menu-item:hover{background:#f0f2f5}
+.menu-item.active{background:var(--primary-light);color:var(--primary);border-left-color:var(--primary);font-weight:500}
+.menu-item__count{font-size:12px;color:var(--text-4);font-weight:400;flex-shrink:0}
+.menu-item.active .menu-item__count{color:var(--primary)}
+.menu-item__count.is-zero{visibility:hidden}
+.menu-empty{padding:26px 12px;text-align:center;color:var(--text-4);font-size:12px}
+
+/* ===== 权限分配：右侧 ===== */
+.perm-main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+.subtabs{display:flex;border-bottom:1px solid var(--border-light);padding:0 20px;flex-shrink:0}
+.subtab{padding:11px 18px;cursor:pointer;color:var(--text-2);position:relative;user-select:none;transition:color .2s;font-size:14px}
+.subtab:hover{color:var(--primary)}
+.subtab.active{color:var(--primary);font-weight:500}
+.subtab.active::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--primary)}
+.subpanel{display:none;padding:16px 20px;flex:1;overflow-y:auto;min-height:0}
+.subpanel.active{display:block}
+
+.panel-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.panel-title{font-size:15px;font-weight:600}
+.panel-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stat{font-size:12px;color:var(--text-3)}
+.stat b{color:var(--primary);font-weight:600}
+
+/* ===== 通用控件 ===== */
+.btn{padding:7px 15px;font-size:13px;border:1px solid var(--input-border);background:var(--bg-white);color:var(--text);border-radius:var(--radius);cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn:hover{color:var(--primary);border-color:#a0cfff;background:var(--primary-light)}
+.btn--mini{padding:5px 12px;font-size:12px}
+.btn--primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn--primary:hover{background:#66b1ff;border-color:#66b1ff;color:#fff}
+
+.data-table{width:100%;border-collapse:collapse}
+.data-table th,.data-table td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--border-light);font-size:13px}
+.data-table th{background:#fafafa;font-weight:500;color:var(--text-2);white-space:nowrap}
+.data-table tbody tr:hover{background:#fafcff}
+.data-table .col-check{width:120px}
+.data-table .empty-row td{text-align:center;color:var(--text-4);padding:36px 0}
+
+/* 自定义复选框（全站统一） */
+.cbx{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:1px solid var(--input-border);border-radius:3px;cursor:pointer;position:relative;transition:all .15s;vertical-align:middle;background:var(--bg-white);flex-shrink:0}
+.cbx input{opacity:0;width:0;height:0;position:absolute}
+.cbx:hover{border-color:var(--primary)}
+.cbx.checked{background:var(--primary);border-color:var(--primary)}
+.cbx.checked::after{content:'';position:absolute;top:3px;left:6px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.cbx.indeterminate{background:var(--primary);border-color:var(--primary)}
+.cbx.indeterminate::after{content:'';position:absolute;top:8px;left:4px;width:10px;height:2px;background:#fff;border-radius:1px}
+.cbx.disabled{background:#f5f7fa;border-color:var(--border);cursor:not-allowed;opacity:.55}
+.cbx.disabled.checked{background:#c0c4cc;border-color:#c0c4cc}
+
+.th-cell{display:inline-flex;align-items:center;gap:7px;cursor:pointer;user-select:none;font-weight:500;color:var(--text-2)}
+.cell-check{display:flex;align-items:center}
+
+.hint{margin-top:12px;font-size:12px;color:var(--text-3);line-height:1.9}
+.hint b{color:var(--text-2);font-weight:500}
+
+/* ===== 字段权限 ===== */
+.field-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.field-toolbar__left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.search-input{padding:6px 10px;border:1px solid var(--input-border);border-radius:var(--radius);font-size:13px;outline:none;width:200px;transition:border-color .2s}
+.search-input:focus{border-color:var(--primary)}
+#sub-func .panel-toolbar .search-input{width:170px}
+.field-table th:first-child,.field-table td:first-child{width:32%}
+
+/* ===== 数据范围 ===== */
+.scope{flex:1;overflow-y:auto;padding:20px 24px 8px;min-height:0}
+.section{margin-bottom:26px}
+.section__head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.section__label{font-size:14px;font-weight:600;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.section__tip{font-size:12px;font-weight:400;color:var(--text-3)}
+.radio-group{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+.radio{display:inline-flex;align-items:center;gap:7px;cursor:pointer;user-select:none;font-size:13px}
+.radio input{appearance:none;-webkit-appearance:none;width:16px;height:16px;border:1px solid var(--input-border);border-radius:50%;cursor:pointer;position:relative;transition:border-color .2s;flex-shrink:0;background:#fff}
+.radio input:checked{border-color:var(--primary)}
+.radio input:checked::after{content:'';position:absolute;top:3px;left:3px;width:8px;height:8px;border-radius:50%;background:var(--primary)}
+.scope-tip-line{margin-top:10px;font-size:12px;color:var(--text-3);background:var(--bg);border-left:2px solid var(--primary);padding:8px 12px;border-radius:0 var(--radius) var(--radius) 0}
+
+.switch-wrap{display:flex;align-items:center;gap:9px;font-size:12px;user-select:none}
+.switch-label{color:var(--text-3);cursor:pointer;transition:color .2s}
+.switch-label.is-include{color:var(--primary);font-weight:600}
+.switch-label.is-exclude{color:var(--exclude);font-weight:600}
+.toggle{position:relative;width:42px;height:22px;cursor:pointer;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle__track{position:absolute;inset:0;background:var(--primary);border-radius:11px;transition:background .3s}
+.toggle input:checked+.toggle__track{background:var(--exclude)}
+.toggle__thumb{position:absolute;top:2px;left:2px;width:18px;height:18px;background:#fff;border-radius:50%;transition:transform .3s;box-shadow:0 1px 3px rgba(0,0,0,.25);pointer-events:none}
+.toggle input:checked~.toggle__thumb{transform:translateX(20px)}
+
+.dim-toolbar{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.filter-group{display:flex;border:1px solid var(--input-border);border-radius:var(--radius);overflow:hidden;flex-shrink:0}
+.filter-btn{padding:6px 13px;font-size:12px;background:#fff;border:none;border-right:1px solid var(--input-border);color:var(--text-2);cursor:pointer;transition:all .15s;white-space:nowrap}
+.filter-btn:last-child{border-right:none}
+.filter-btn:hover{color:var(--primary)}
+.filter-btn.active{background:var(--primary-light);color:var(--primary);font-weight:600}
+.dim-stats{margin-left:auto;font-size:12px;color:var(--text-3)}
+.dim-stats b{color:var(--primary)}
+
+.accordion{border:1px solid var(--border-light);border-radius:6px;overflow:hidden}
+.acc{border-bottom:1px solid var(--border-light)}
+.acc:last-child{border-bottom:none}
+.acc__head{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;user-select:none;transition:background .15s;background:#fff}
+.acc__head:hover{background:#fafcff}
+.acc.expanded .acc__head{background:#fafafa}
+.acc__arrow{width:12px;font-size:10px;color:var(--text-3);transition:transform .25s;flex-shrink:0}
+.acc.expanded .acc__arrow{transform:rotate(90deg)}
+.acc__name{font-size:13px;font-weight:600;flex-shrink:0}
+.badge{display:inline-flex;align-items:center;padding:1px 9px;border-radius:10px;font-size:12px;line-height:18px;flex-shrink:0;white-space:nowrap}
+.badge--default{background:#f4f4f5;color:var(--text-3);border:1px solid var(--border)}
+.badge--include{background:var(--primary-light);color:var(--primary);border:1px solid #b3d8ff}
+.badge--exclude{background:var(--exclude-light);color:var(--exclude);border:1px solid var(--exclude-border)}
+.acc__body{display:none;padding:14px 16px 16px 40px;background:#fafafa;border-top:1px dashed var(--border-light)}
+.acc.expanded .acc__body{display:block}
+.op-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.op-label{font-size:12px;color:var(--text-2)}
+.op-select{padding:4px 26px 4px 9px;border:1px solid var(--input-border);border-radius:var(--radius);font-size:12px;outline:none;background:#fff;cursor:pointer;appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23909399' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center;transition:all .2s}
+.op-select.is-include{color:var(--primary);border-color:#a0cfff;font-weight:600}
+.op-select.is-exclude{color:var(--exclude);border-color:var(--exclude-border);font-weight:600}
+.op-tip{font-size:12px;color:var(--text-4)}
+.check-all{display:flex;align-items:center;gap:9px;max-width:420px;padding:8px 12px;background:#fff;border:1px solid var(--border-light);border-bottom:none;border-radius:4px 4px 0 0;font-size:12px;font-weight:600;cursor:pointer;user-select:none}
+.check-all:hover{background:#fafcff}
+.check-all__count{margin-left:auto;font-weight:400;color:var(--text-3)}
+.check-list{display:flex;flex-direction:column;max-width:420px;background:#fff;border:1px solid var(--border-light);border-radius:0 0 4px 4px}
+.check-item{display:flex;align-items:center;gap:9px;padding:8px 12px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--border-light);user-select:none;transition:background .15s}
+.check-item:last-child{border-bottom:none}
+.check-item:hover{background:#fafcff}
+.check-item.is-in{color:var(--primary)}
+.check-item.is-ex{color:var(--exclude)}
+mark{background:#ffe58f;border-radius:2px;padding:0 1px}
+
+.pager{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-2);flex-wrap:wrap;margin-top:8px}
+.pager__info{margin-right:2px;color:var(--text-3)}
+.pager select{padding:2px 20px 2px 7px;border:1px solid var(--input-border);border-radius:var(--radius);font-size:12px;outline:none;background:#fff;cursor:pointer;appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='%23909399' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 5px center}
+.pager__btn{min-width:26px;height:26px;padding:0 6px;border:1px solid var(--input-border);border-radius:var(--radius);background:#fff;color:var(--text);font-size:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .15s}
+.pager__btn:hover:not(:disabled){color:var(--primary);border-color:var(--primary)}
+.pager__btn.current{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.pager__btn:disabled{color:var(--text-4);cursor:not-allowed;background:#fafafa}
+.val-pager{max-width:420px;justify-content:flex-start}
+.empty-block{padding:34px;text-align:center;color:var(--text-4);font-size:13px;border:1px dashed var(--border);border-radius:6px;background:#fafafa}
+
+/* ===== 底部 ===== */
+.drawer__footer{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:13px 20px;border-top:1px solid var(--border-light);flex-shrink:0}
+.dirty{margin-right:auto;font-size:12px;color:var(--exclude);display:none}
+.dirty.show{display:inline}
+#toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;padding:9px 22px;border-radius:4px;font-size:13px;z-index:99;display:none;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="demo-note">原型 v2（静态演示，无后端）· 角色与权限 / 操作权限抽屉</div>
+
+<div class="drawer">
+  <div class="drawer__header">
+    <div class="drawer__title">配置权限<span class="drawer__sub" id="roleSub">预算管理员 · budget_admin</span></div>
+    <div class="drawer__actions">
+      <button class="btn btn--mini" onclick="onReset()">重置</button>
+      <button class="drawer__close" onclick="onCancel()">✕</button>
+    </div>
+  </div>
+
+  <div class="main-tabs">
+    <div class="main-tab active" data-main="perm" onclick="switchMain('perm',this)">权限分配</div>
+    <div class="main-tab" data-main="scope" onclick="switchMain('scope',this)">数据范围</div>
+  </div>
+
+  <div class="drawer__body">
+    <!-- 权限分配 -->
+    <section class="panel active" id="panel-perm">
+      <aside class="perm-aside">
+        <div class="aside-filter">
+          <select class="module-select" id="moduleSelect" onchange="switchModule(this.value)"></select>
+        </div>
+        <div class="menu-list" id="menuList"></div>
+      </aside>
+      <div class="perm-main">
+        <div class="subtabs">
+          <div class="subtab active" onclick="switchSub('func',this)">功能权限</div>
+          <div class="subtab" onclick="switchSub('field',this)">字段权限</div>
+        </div>
+
+        <div class="subpanel active" id="sub-func">
+          <div class="panel-toolbar">
+            <div class="field-toolbar__left">
+              <input class="search-input" id="menuSearch" placeholder="搜索菜单..." oninput="onMenuSearch()">
+              <div class="filter-group">
+                <button class="filter-btn active" onclick="setMenuFilter('all',this)">全部</button>
+                <button class="filter-btn" onclick="setMenuFilter('granted',this)">已授权</button>
+                <button class="filter-btn" onclick="setMenuFilter('none',this)">未授权</button>
+              </div>
+            </div>
+            <div class="panel-actions">
+              <span class="stat" id="funcStat"></span>
+            </div>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:60%">操作名称</th>
+                <th class="col-check">
+                  <label class="th-cell">
+                    <span class="cbx" id="funcHdrBox"><input type="checkbox" id="funcHdr" onchange="funcAll(this.checked)"></span>
+                    <span>授权</span>
+                  </label>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="funcBody"></tbody>
+          </table>
+        </div>
+
+        <div class="subpanel" id="sub-field">
+          <div class="field-toolbar">
+            <div class="field-toolbar__left">
+              <input class="search-input" id="fieldSearch" placeholder="搜索字段名..." oninput="onFieldSearch()">
+              <div class="filter-group">
+                <button class="filter-btn active" onclick="setFieldFilter('all',this)">全部</button>
+                <button class="filter-btn" onclick="setFieldFilter('granted',this)">已授权</button>
+                <button class="filter-btn" onclick="setFieldFilter('none',this)">未授权</button>
+              </div>
+            </div>
+            <div class="panel-actions">
+              <span class="stat" id="fieldStat"></span>
+            </div>
+          </div>
+          <table class="data-table field-table">
+            <thead>
+              <tr id="fieldHeadRow">
+                <th>字段名</th>
+              </tr>
+            </thead>
+            <tbody id="fieldBody"></tbody>
+          </table>
+          <p class="hint">
+            <b>联动规则：</b>取消「查看」后，该字段的脱敏、编辑、导出自动收回；「脱敏」与「编辑」互斥；表头复选框只作用于当前筛选结果。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 数据范围 -->
+    <section class="panel" id="panel-scope">
+      <div class="scope">
+        <div class="section">
+          <div class="section__head">
+            <div class="section__label">基础数据范围<span class="section__tip">决定业务数据的行级可见范围</span></div>
+          </div>
+          <div class="radio-group" id="baseScopeGroup"></div>
+          <div class="scope-tip-line" id="baseScopeTip"></div>
+        </div>
+
+        <div class="section">
+          <div class="section__head">
+            <div class="section__label">业务维度范围<span class="section__tip">按维度组合“包含 / 排除”，与基础范围叠加生效</span></div>
+            <div class="switch-wrap">
+              <span class="switch-label is-include" id="swInc" onclick="setGlobalMode('include')">未配置维度默认包含</span>
+              <label class="toggle">
+                <input type="checkbox" id="globalSwitch" onchange="onGlobalSwitch(this.checked)">
+                <span class="toggle__track"></span>
+                <span class="toggle__thumb"></span>
+              </label>
+              <span class="switch-label" id="swExc" onclick="setGlobalMode('exclude')">未配置维度默认排除</span>
+            </div>
+          </div>
+
+          <div class="dim-toolbar">
+            <input class="search-input" id="dimSearch" placeholder="搜索维度名称或值..." oninput="onDimSearch()">
+            <div class="filter-group">
+              <button class="filter-btn active" onclick="setDimFilter('all',this)">全部</button>
+              <button class="filter-btn" onclick="setDimFilter('configured',this)">已配置</button>
+              <button class="filter-btn" onclick="setDimFilter('unconfigured',this)">未配置</button>
+            </div>
+            <span class="dim-stats" id="dimStats"></span>
+          </div>
+
+          <div class="accordion" id="accordion"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="drawer__footer">
+    <span class="dirty" id="dirty">有未保存的修改</span>
+    <button class="btn" onclick="onCancel()">取消</button>
+    <button class="btn btn--primary" onclick="onSave()">保存</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script type="application/json" id="mockData">
+{
+  "modules": [
+    {
+      "key": "system",
+      "label": "系统管理",
+      "menus": [
+        {"code":"system.users","label":"用户管理","actions":[
+          {"code":"user:read","label":"查看用户","checked":true},
+          {"code":"user:create","label":"新增用户","checked":true},
+          {"code":"user:update","label":"编辑用户","checked":true},
+          {"code":"user:delete","label":"删除用户","checked":false},
+          {"code":"user:reset-password","label":"重置密码","checked":false}
+        ]},
+        {"code":"system.roles","label":"角色与权限","actions":[
+          {"code":"role:read","label":"查看角色","checked":true},
+          {"code":"role:create","label":"新增角色","checked":false},
+          {"code":"role:assign-perm","label":"分配权限","checked":false}
+        ]},
+        {"code":"system.orgs","label":"组织架构","actions":[
+          {"code":"org:read","label":"查看组织","checked":true},
+          {"code":"org:create","label":"新增组织","checked":false},
+          {"code":"org:update","label":"编辑组织","checked":false}
+        ]},
+        {"code":"system.periods","label":"预算周期","actions":[
+          {"code":"period:read","label":"查看周期","checked":true},
+          {"code":"period:manage","label":"维护周期","checked":false}
+        ]},
+        {"code":"system.workflow","label":"审批流设置","actions":[
+          {"code":"workflow:read","label":"查看流程","checked":false},
+          {"code":"workflow:update","label":"编辑流程","checked":false}
+        ]},
+        {"code":"system.params","label":"系统参数","actions":[
+          {"code":"param:read","label":"查看参数","checked":false},
+          {"code":"param:update","label":"修改参数","checked":false}
+        ]},
+        {"code":"system.audit","label":"审计日志","actions":[
+          {"code":"audit:read","label":"查看日志","checked":false},
+          {"code":"audit:export","label":"导出日志","checked":false}
+        ]}
+      ]
+    },
+    {
+      "key": "budget",
+      "label": "预算编制",
+      "menus": [
+        {"code":"budget.template","label":"预算模板","actions":[
+          {"code":"template:read","label":"查看模板","checked":true},
+          {"code":"template:create","label":"新增模板","checked":false},
+          {"code":"template:update","label":"编辑模板","checked":false}
+        ]},
+        {"code":"budget.draft","label":"预算草案","actions":[
+          {"code":"draft:read","label":"查看草案","checked":true},
+          {"code":"draft:create","label":"编制草案","checked":true},
+          {"code":"draft:submit","label":"提交草案","checked":false},
+          {"code":"draft:export","label":"导出草案","checked":false}
+        ]},
+        {"code":"budget.issue","label":"预算下达","actions":[
+          {"code":"issue:read","label":"查看下达","checked":true},
+          {"code":"issue:execute","label":"执行下达","checked":false}
+        ]},
+        {"code":"budget.adjust","label":"预算调整","actions":[
+          {"code":"adjust:read","label":"查看调整","checked":false},
+          {"code":"adjust:create","label":"发起调整","checked":false},
+          {"code":"adjust:approve","label":"审批调整","checked":false}
+        ]}
+      ]
+    },
+    {
+      "key": "exec",
+      "label": "预算执行",
+      "menus": [
+        {"code":"exec.apply","label":"预算申请","actions":[
+          {"code":"apply:read","label":"查看申请","checked":true},
+          {"code":"apply:create","label":"提交申请","checked":true},
+          {"code":"apply:approve","label":"审批申请","checked":false}
+        ]},
+        {"code":"exec.expense","label":"费用报销","actions":[
+          {"code":"expense:read","label":"查看报销","checked":true},
+          {"code":"expense:create","label":"提交报销","checked":false},
+          {"code":"expense:approve","label":"审批报销","checked":false}
+        ]},
+        {"code":"exec.payment","label":"付款申请","actions":[
+          {"code":"payment:read","label":"查看付款","checked":false},
+          {"code":"payment:create","label":"提交付款","checked":false}
+        ]},
+        {"code":"exec.occupy","label":"预算占用","actions":[
+          {"code":"occupy:read","label":"查看占用","checked":false}
+        ]}
+      ]
+    },
+    {
+      "key": "report",
+      "label": "报表分析",
+      "menus": [
+        {"code":"report.exec","label":"预算执行报表","actions":[
+          {"code":"rexec:read","label":"查看报表","checked":true},
+          {"code":"rexec:export","label":"导出报表","checked":false}
+        ]},
+        {"code":"report.dept","label":"部门对比分析","actions":[
+          {"code":"rdept:read","label":"查看分析","checked":false},
+          {"code":"rdept:export","label":"导出分析","checked":false}
+        ]},
+        {"code":"report.trend","label":"趋势分析","actions":[
+          {"code":"rtrend:read","label":"查看趋势","checked":false}
+        ]},
+        {"code":"report.export","label":"导出中心","actions":[
+          {"code":"export:read","label":"查看任务","checked":false},
+          {"code":"export:create","label":"新建导出","checked":false}
+        ]}
+      ]
+    },
+    {
+      "key": "approval",
+      "label": "审批中心",
+      "menus": [
+        {"code":"approval.todo","label":"待办审批","actions":[
+          {"code":"todo:read","label":"查看待办","checked":true},
+          {"code":"todo:approve","label":"通过/驳回","checked":false}
+        ]},
+        {"code":"approval.done","label":"已办审批","actions":[
+          {"code":"done:read","label":"查看已办","checked":true}
+        ]},
+        {"code":"approval.delegate","label":"审批委托","actions":[
+          {"code":"delegate:read","label":"查看委托","checked":false},
+          {"code":"delegate:create","label":"新建委托","checked":false}
+        ]}
+      ]
+    }
+  ],
+  "fieldColumns": [
+    {"key":"canView","label":"查看"},
+    {"key":"canMask","label":"脱敏"},
+    {"key":"canEdit","label":"编辑"},
+    {"key":"canExport","label":"导出"}
+  ],
+  "fields": {
+    "system.users": [
+      {"label":"姓名","canView":true,"canMask":false,"canEdit":true,"canExport":true},
+      {"label":"手机号","canView":true,"canMask":true,"canEdit":false,"canExport":true},
+      {"label":"身份证号","canView":true,"canMask":true,"canEdit":false,"canExport":false},
+      {"label":"银行账号","canView":true,"canMask":true,"canEdit":false,"canExport":false},
+      {"label":"所属组织","canView":true,"canMask":false,"canEdit":true,"canExport":true},
+      {"label":"注册时间","canView":true,"canMask":false,"canEdit":false,"canExport":true}
+    ],
+    "system.roles": [
+      {"label":"角色名称","canView":true,"canMask":false,"canEdit":true,"canExport":true},
+      {"label":"角色编码","canView":true,"canMask":false,"canEdit":false,"canExport":true},
+      {"label":"数据范围","canView":true,"canMask":false,"canEdit":false,"canExport":false}
+    ],
+    "system.orgs": [
+      {"label":"组织名称","canView":true,"canMask":false,"canEdit":true,"canExport":true},
+      {"label":"组织编码","canView":true,"canMask":false,"canEdit":false,"canExport":true},
+      {"label":"负责人","canView":true,"canMask":false,"canEdit":true,"canExport":true},
+      {"label":"成员数量","canView":true,"canMask":false,"canEdit":false,"canExport":false}
+    ],
+    "budget.draft": [
+      {"label":"预算科目","canView":true,"canMask":false,"canEdit":true,"canExport":true},
+      {"label":"预算金额","canView":true,"canMask":false,"canEdit":true,"canExport":true},
+      {"label":"编制说明","canView":true,"canMask":false,"canEdit":true,"canExport":false},
+      {"label":"审批意见","canView":true,"canMask":false,"canEdit":false,"canExport":false}
+    ],
+    "exec.expense": [
+      {"label":"报销金额","canView":true,"canMask":false,"canEdit":true,"canExport":true},
+      {"label":"发票号码","canView":true,"canMask":true,"canEdit":false,"canExport":true},
+      {"label":"收款账号","canView":true,"canMask":true,"canEdit":false,"canExport":false},
+      {"label":"费用类型","canView":true,"canMask":false,"canEdit":true,"canExport":true}
+    ],
+    "report.exec": [
+      {"label":"预算金额","canView":true,"canMask":false,"canEdit":false,"canExport":true},
+      {"label":"已执行金额","canView":true,"canMask":false,"canEdit":false,"canExport":true},
+      {"label":"执行率","canView":true,"canMask":false,"canEdit":false,"canExport":true},
+      {"label":"偏差率","canView":true,"canMask":false,"canEdit":false,"canExport":false}
+    ]
+  },
+  "baseScopes": [
+    {"value":"self","label":"仅本人","tip":"只能看到自己创建或经手的业务数据，与组织无关。"},
+    {"value":"org","label":"本组织","tip":"可看到本人所属组织范围内的数据，不含下级组织。"},
+    {"value":"subtree","label":"本组织及下级","tip":"可看到本人所属组织及其全部子组织的数据（按组织树路径匹配）。"},
+    {"value":"all","label":"全部数据","tip":"不按组织限制，可见当前租户内的全部业务数据。"}
+  ],
+  "dimensions": [
+    {"key":"region","label":"所属区域","values":["华东区","华北区","华南区","西南区","西北区","东北区","华中区"]},
+    {"key":"product","label":"产品线","values":["智能硬件","云服务","SaaS软件","技术支持"]},
+    {"key":"customerLevel","label":"客户等级","values":["VIP客户","普通客户","潜在客户","流失客户"]},
+    {"key":"projectType","label":"项目类型","values":["内部项目","外部交付","研发项目","运维项目"]},
+    {"key":"department","label":"所属部门","values":["研发部","市场部","销售部","财务部","人事部","运营部"]},
+    {"key":"supplierLevel","label":"供应商等级","values":["战略供应商","核心供应商","普通供应商","备选供应商"]},
+    {"key":"contractType","label":"合同类型","values":["框架协议","单次采购","年度服务","战略合作"]},
+    {"key":"paymentMethod","label":"付款方式","values":["预付款","货到付款","月结30天","月结60天","分期付款"]}
+  ]
+}
+</script>
+
+<script>
+(function(){
+  'use strict';
+
+  const DATA = JSON.parse(document.getElementById('mockData').textContent);
+  const FIELD_KEYS = DATA.fieldColumns.map(function(c){ return c.key; });
+
+  const state = {
+    mainTab: 'perm',
+    subTab: 'func',
+    moduleKey: DATA.modules[0].key,
+    menuCode: DATA.modules[0].menus[0].code,
+    menuSearch: '',
+    menuFilter: 'all',
+    funcs: {},
+    fields: {},
+    fieldSearch: '',
+    fieldFilter: 'all',
+    baseScope: 'subtree',
+    globalMode: 'include',
+    dims: {},
+    dimSearch: '',
+    dimFilter: 'all',
+    dirty: false
+  };
+
+  // ---------- 初始化状态 ----------
+  DATA.modules.forEach(function(mod){
+    mod.menus.forEach(function(menu){
+      const map = {};
+      menu.actions.forEach(function(a){ map[a.code] = !!a.checked; });
+      state.funcs[menu.code] = map;
+    });
+  });
+  Object.keys(DATA.fields).forEach(function(code){
+    state.fields[code] = DATA.fields[code].map(function(f){
+      return { label: f.label, canView: f.canView, canMask: f.canMask, canEdit: f.canEdit, canExport: f.canExport };
+    });
+  });
+  DATA.dimensions.forEach(function(d){
+    state.dims[d.key] = { operator: 'include', selected: [], expanded: false, valPage: 1, valPageSize: 5 };
+  });
+  // 演示预置：两个维度已配置
+  state.dims.region.selected = ['华东区','华北区'];
+  state.dims.region.expanded = true;
+  state.dims.product.operator = 'exclude';
+  state.dims.product.selected = ['智能硬件'];
+
+  const SNAPSHOT = JSON.parse(JSON.stringify({
+    funcs: state.funcs,
+    fields: state.fields,
+    baseScope: state.baseScope,
+    globalMode: state.globalMode,
+    dims: state.dims
+  }));
+
+  // ---------- 工具 ----------
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function hl(text, term){
+    const t = (term || '').trim();
+    const safe = esc(text);
+    if(!t) return safe;
+    const idx = text.toLowerCase().indexOf(t.toLowerCase());
+    if(idx < 0) return safe;
+    return esc(text.slice(0, idx)) + '<mark>' + esc(text.slice(idx, idx + t.length)) + '</mark>' + esc(text.slice(idx + t.length));
+  }
+  let toastTimer = null;
+  function toast(msg){
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.style.display = 'none'; }, 1800);
+  }
+  function markDirty(){
+    state.dirty = true;
+    document.getElementById('dirty').classList.add('show');
+  }
+  function currentModule(){
+    return DATA.modules.find(function(m){ return m.key === state.moduleKey; });
+  }
+  function currentMenu(){
+    const mod = currentModule();
+    return mod ? mod.menus.find(function(m){ return m.code === state.menuCode; }) : null;
+  }
+  function grantedCount(menu){
+    const map = state.funcs[menu.code] || {};
+    return menu.actions.filter(function(a){ return map[a.code]; }).length;
+  }
+  function setActiveFilter(el){
+    const group = el.parentElement;
+    group.querySelectorAll('.filter-btn').forEach(function(b){ b.classList.remove('active'); });
+    el.classList.add('active');
+  }
+
+  // ---------- Tab ----------
+  window.switchMain = function(name, el){
+    state.mainTab = name;
+    document.querySelectorAll('.main-tab').forEach(function(t){ t.classList.remove('active'); });
+    el.classList.add('active');
+    document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+    document.getElementById('panel-' + name).classList.add('active');
+  };
+  window.switchSub = function(name, el){
+    state.subTab = name;
+    document.querySelectorAll('.subtab').forEach(function(t){ t.classList.remove('active'); });
+    el.classList.add('active');
+    document.querySelectorAll('.subpanel').forEach(function(p){ p.classList.remove('active'); });
+    document.getElementById('sub-' + name).classList.add('active');
+  };
+
+  // ---------- 模块 / 菜单 ----------
+  function renderModuleSelect(){
+    document.getElementById('moduleSelect').innerHTML = DATA.modules.map(function(m){
+      return '<option value="' + m.key + '">' + esc(m.label) + '</option>';
+    }).join('');
+    document.getElementById('moduleSelect').value = state.moduleKey;
+  }
+  function visibleMenus(){
+    const mod = currentModule();
+    const term = state.menuSearch.trim().toLowerCase();
+    return mod.menus.filter(function(menu){
+      if(state.menuFilter === 'granted' && grantedCount(menu) === 0) return false;
+      if(state.menuFilter === 'none' && grantedCount(menu) > 0) return false;
+      if(!term) return true;
+      return menu.label.toLowerCase().indexOf(term) >= 0;
+    });
+  }
+  window.switchModule = function(key){
+    state.moduleKey = key;
+    const mod = currentModule();
+    state.menuCode = mod.menus[0] ? mod.menus[0].code : '';
+    state.menuSearch = '';
+    document.getElementById('menuSearch').value = '';
+    renderMenuList();
+    renderFunc();
+    renderField();
+    toast('已切换到「' + mod.label + '」');
+  };
+  function renderMenuList(){
+    const list = visibleMenus();
+    const box = document.getElementById('menuList');
+    if(!list.length){
+      box.innerHTML = '<div class="menu-empty">未找到匹配的菜单</div>';
+      return;
+    }
+    box.innerHTML = list.map(function(menu){
+      const total = menu.actions.length;
+      const got = grantedCount(menu);
+      return '<div class="menu-item' + (menu.code === state.menuCode ? ' active' : '') + '" data-menu="' + menu.code + '">' +
+               '<span>' + hl(menu.label, state.menuSearch) + '</span>' +
+               '<span class="menu-item__count' + (got === 0 ? ' is-zero' : '') + '">' + got + '/' + total + '</span>' +
+             '</div>';
+    }).join('');
+  }
+  document.getElementById('menuList').addEventListener('click', function(e){
+    const item = e.target.closest('.menu-item');
+    if(!item) return;
+    state.menuCode = item.dataset.menu;
+    renderMenuList();
+    renderFunc();
+    renderField();
+  });
+  window.onMenuSearch = function(){
+    state.menuSearch = document.getElementById('menuSearch').value;
+    renderMenuList();
+  };
+  window.setMenuFilter = function(f, el){
+    state.menuFilter = f;
+    setActiveFilter(el);
+    renderMenuList();
+  };
+
+  // ---------- 功能权限 ----------
+  function renderFunc(){
+    const menu = currentMenu();
+    const tbody = document.getElementById('funcBody');
+    if(!menu){ tbody.innerHTML = '<tr class="empty-row"><td colspan="2">暂无菜单</td></tr>'; return; }
+    const map = state.funcs[menu.code] || {};
+
+    tbody.innerHTML = menu.actions.map(function(a){
+      const on = !!map[a.code];
+      return '<tr>' +
+               '<td>' + esc(a.label) + '</td>' +
+               '<td class="col-check"><label class="cbx' + (on ? ' checked' : '') + '">' +
+                 '<input type="checkbox"' + (on ? ' checked' : '') + ' data-action="' + a.code + '">' +
+               '</label></td>' +
+             '</tr>';
+    }).join('');
+
+    const total = menu.actions.length;
+    const got = menu.actions.filter(function(a){ return map[a.code]; }).length;
+    document.getElementById('funcStat').innerHTML = '已授权 <b>' + got + '</b> / ' + total + ' 项';
+    const hdr = document.getElementById('funcHdr');
+    const box = document.getElementById('funcHdrBox');
+    hdr.checked = got > 0 && got === total;
+    hdr.indeterminate = got > 0 && got < total;
+    box.classList.toggle('checked', hdr.checked);
+    box.classList.toggle('indeterminate', hdr.indeterminate);
+  }
+  document.getElementById('funcBody').addEventListener('change', function(e){
+    const box = e.target.closest('input[data-action]');
+    if(!box) return;
+    state.funcs[state.menuCode][box.dataset.action] = box.checked;
+    markDirty();
+    renderFunc();
+    renderMenuList();
+  });
+  window.funcAll = function(checked){
+    const menu = currentMenu();
+    if(!menu) return;
+    menu.actions.forEach(function(a){ state.funcs[menu.code][a.code] = checked; });
+    markDirty();
+    renderFunc();
+    renderMenuList();
+  };
+
+  // ---------- 字段权限 ----------
+  function renderFieldHead(){
+    const row = document.getElementById('fieldHeadRow');
+    row.innerHTML = '<th>字段名</th>' + DATA.fieldColumns.map(function(c){
+      return '<th><label class="th-cell">' +
+               '<span class="cbx" id="fldHdrBox-' + c.key + '"><input type="checkbox" id="fldHdr-' + c.key + '" onchange="fieldHeader(\'' + c.key + '\',this.checked)"></span>' +
+               '<span>' + esc(c.label) + '</span>' +
+             '</label></th>';
+    }).join('');
+  }
+  function currentFields(){
+    return state.fields[state.menuCode] || null;
+  }
+  function fieldGranted(row){
+    return FIELD_KEYS.some(function(k){ return row[k]; });
+  }
+  function fieldVisible(rows){
+    const term = state.fieldSearch.trim().toLowerCase();
+    return rows.filter(function(r){
+      if(state.fieldFilter === 'granted' && !fieldGranted(r)) return false;
+      if(state.fieldFilter === 'none' && fieldGranted(r)) return false;
+      if(!term) return true;
+      return r.label.toLowerCase().indexOf(term) >= 0;
+    });
+  }
+  function cellDisabled(row, key){
+    if(key !== 'canView' && !row.canView) return true;
+    if(key === 'canEdit' && row.canMask) return true;
+    if(key === 'canMask' && row.canEdit) return true;
+    return false;
+  }
+  function renderField(){
+    const rows = currentFields();
+    const tbody = document.getElementById('fieldBody');
+
+    if(!rows){
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="' + (DATA.fieldColumns.length + 1) + '">该菜单未配置字段级权限</td></tr>';
+      document.getElementById('fieldStat').textContent = '';
+      FIELD_KEYS.forEach(function(k){
+        const box = document.getElementById('fldHdrBox-' + k);
+        const input = document.getElementById('fldHdr-' + k);
+        box.classList.remove('checked', 'indeterminate');
+        box.classList.add('disabled');
+        input.checked = false;
+        input.indeterminate = false;
+      });
+      return;
+    }
+    FIELD_KEYS.forEach(function(k){
+      document.getElementById('fldHdrBox-' + k).classList.remove('disabled');
+    });
+
+    const list = fieldVisible(rows);
+    if(!list.length){
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="' + (FIELD_KEYS.length + 1) + '">未找到匹配的字段</td></tr>';
+    } else {
+      tbody.innerHTML = list.map(function(row){
+        const idx = rows.indexOf(row);
+        return '<tr>' +
+                 '<td>' + esc(row.label) + '</td>' +
+                 FIELD_KEYS.map(function(k){
+                   const on = !!row[k];
+                   const dis = cellDisabled(row, k) && !on;
+                   return '<td><label class="cbx' + (on ? ' checked' : '') + (dis ? ' disabled' : '') + '">' +
+                            '<input type="checkbox"' + (on ? ' checked' : '') + (dis ? ' disabled' : '') +
+                            ' data-field="' + idx + '" data-key="' + k + '"></label></td>';
+                 }).join('') +
+               '</tr>';
+      }).join('');
+    }
+    const configured = rows.filter(fieldGranted).length;
+    document.getElementById('fieldStat').innerHTML = '已授权 <b>' + configured + '</b> / ' + rows.length + ' 个字段';
+    syncFieldHeader(list);
+  }
+  function syncFieldHeader(list){
+    FIELD_KEYS.forEach(function(k){
+      const box = document.getElementById('fldHdrBox-' + k);
+      const input = document.getElementById('fldHdr-' + k);
+      const rel = (k === 'canView') ? list : list.filter(function(r){ return r.canView; });
+      if(!rel.length){
+        input.checked = false; input.indeterminate = false;
+        box.classList.remove('checked', 'indeterminate');
+        return;
+      }
+      const all = rel.every(function(r){ return r[k]; });
+      const none = rel.every(function(r){ return !r[k]; });
+      input.checked = all;
+      input.indeterminate = !all && !none;
+      box.classList.toggle('checked', all);
+      box.classList.toggle('indeterminate', !all && !none);
+    });
+  }
+  function applyFieldChange(row, key, checked){
+    row[key] = checked;
+    if(key === 'canView' && !checked){
+      row.canMask = false; row.canEdit = false; row.canExport = false;
+    }
+    if(key === 'canMask' && checked) row.canEdit = false;
+    if(key === 'canEdit' && checked) row.canMask = false;
+  }
+  document.getElementById('fieldBody').addEventListener('change', function(e){
+    const box = e.target.closest('input[data-field]');
+    if(!box) return;
+    const rows = currentFields();
+    applyFieldChange(rows[Number(box.dataset.field)], box.dataset.key, box.checked);
+    markDirty();
+    renderField();
+  });
+  window.fieldHeader = function(key, checked){
+    const rows = currentFields();
+    if(!rows) return;
+    fieldVisible(rows).forEach(function(row){
+      if(key === 'canView'){ applyFieldChange(row, 'canView', checked); return; }
+      if(!row.canView) return;
+      applyFieldChange(row, key, checked);
+    });
+    markDirty();
+    renderField();
+  };
+  window.onFieldSearch = function(){
+    state.fieldSearch = document.getElementById('fieldSearch').value;
+    renderField();
+  };
+  window.setFieldFilter = function(f, el){
+    state.fieldFilter = f;
+    setActiveFilter(el);
+    renderField();
+  };
+
+  // ---------- 数据范围：基础范围 ----------
+  function renderBaseScope(){
+    document.getElementById('baseScopeGroup').innerHTML = DATA.baseScopes.map(function(s){
+      return '<label class="radio"><input type="radio" name="baseScope" value="' + s.value + '"' +
+             (state.baseScope === s.value ? ' checked' : '') + '><span>' + esc(s.label) + '</span></label>';
+    }).join('');
+    updateBaseScopeTip();
+  }
+  function updateBaseScopeTip(){
+    const s = DATA.baseScopes.find(function(x){ return x.value === state.baseScope; });
+    document.getElementById('baseScopeTip').textContent = s ? s.tip : '';
+  }
+  document.getElementById('baseScopeGroup').addEventListener('change', function(e){
+    const radio = e.target.closest('input[type="radio"]');
+    if(!radio) return;
+    state.baseScope = radio.value;
+    updateBaseScopeTip();
+    markDirty();
+  });
+
+  // ---------- 数据范围：业务维度 ----------
+  window.onGlobalSwitch = function(isExclude){
+    state.globalMode = isExclude ? 'exclude' : 'include';
+    renderGlobalSwitchUI();
+    renderAccordion();
+    markDirty();
+    toast('未配置维度默认策略：' + (isExclude ? '全部不可见' : '全部可见'));
+  };
+  window.setGlobalMode = function(mode){
+    state.globalMode = mode;
+    renderGlobalSwitchUI();
+    renderAccordion();
+  };
+  function renderGlobalSwitchUI(){
+    const isEx = state.globalMode === 'exclude';
+    document.getElementById('globalSwitch').checked = isEx;
+    document.getElementById('swInc').className = 'switch-label' + (isEx ? '' : ' is-include');
+    document.getElementById('swExc').className = 'switch-label' + (isEx ? ' is-exclude' : '');
+  }
+  function isConfigured(dim){
+    return state.dims[dim.key].selected.length > 0;
+  }
+  function visibleDims(){
+    const term = state.dimSearch.trim().toLowerCase();
+    return DATA.dimensions.filter(function(d){
+      if(state.dimFilter === 'configured' && !isConfigured(d)) return false;
+      if(state.dimFilter === 'unconfigured' && isConfigured(d)) return false;
+      if(!term) return true;
+      if(d.label.toLowerCase().indexOf(term) >= 0) return true;
+      return d.values.some(function(v){ return v.toLowerCase().indexOf(term) >= 0; });
+    });
+  }
+  function pager(total, page, size, attrs, sizes){
+    const pages = Math.max(1, Math.ceil(total / size));
+    let h = '<div class="pager">';
+    h += '<span class="pager__info">共 ' + total + ' 条</span>';
+    h += '<select data-act="size" ' + attrs + '>';
+    (sizes || [5,10,20]).forEach(function(s){
+      h += '<option value="' + s + '"' + (s === size ? ' selected' : '') + '>' + s + ' 条/页</option>';
+    });
+    h += '</select>';
+    h += '<button class="pager__btn" data-act="page" data-page="' + (page - 1) + '" ' + attrs + (page <= 1 ? ' disabled' : '') + '>‹</button>';
+    for(let p = 1; p <= pages; p++){
+      h += '<button class="pager__btn' + (p === page ? ' current' : '') + '" data-act="page" data-page="' + p + '" ' + attrs + '>' + p + '</button>';
+    }
+    h += '<button class="pager__btn" data-act="page" data-page="' + (page + 1) + '" ' + attrs + (page >= pages ? ' disabled' : '') + '>›</button>';
+    h += '</div>';
+    return h;
+  }
+  function renderAccordion(){
+    const box = document.getElementById('accordion');
+    const keys = visibleDims();
+    const configuredAll = DATA.dimensions.filter(isConfigured).length;
+    document.getElementById('dimStats').innerHTML = '已配置 <b>' + configuredAll + '</b> / ' + DATA.dimensions.length + ' 个维度';
+
+    if(!keys.length){
+      box.innerHTML = '<div class="empty-block">未找到匹配的维度</div>';
+      return;
+    }
+
+    box.innerHTML = keys.map(function(dim){
+      const st = state.dims[dim.key];
+      const conf = isConfigured(dim);
+      const isEx = st.operator === 'exclude';
+      const expanded = st.expanded || !!state.dimSearch.trim();
+
+      let badge;
+      if(!conf){
+        badge = '<span class="badge badge--default">' + (state.globalMode === 'include' ? '默认 · 全部可见' : '默认 · 全部不可见') + '</span>';
+      } else {
+        badge = isEx
+          ? '<span class="badge badge--exclude">排除 ' + st.selected.length + '</span>'
+          : '<span class="badge badge--include">包含 ' + st.selected.length + '</span>';
+      }
+
+      const vPages = Math.max(1, Math.ceil(dim.values.length / st.valPageSize));
+      if(st.valPage > vPages) st.valPage = vPages;
+      const pageVals = dim.values.slice((st.valPage - 1) * st.valPageSize, st.valPage * st.valPageSize);
+      const allSel = dim.values.every(function(v){ return st.selected.indexOf(v) >= 0; });
+
+      const checks = pageVals.map(function(v){
+        const sel = st.selected.indexOf(v) >= 0;
+        return '<label class="check-item' + (sel ? (isEx ? ' is-ex' : ' is-in') : '') + '">' +
+                 '<span class="cbx' + (sel ? ' checked' : '') + '"><input type="checkbox"' + (sel ? ' checked' : '') +
+                   ' data-val="' + esc(v) + '" data-dim="' + dim.key + '"></span>' +
+                 '<span>' + hl(v, state.dimSearch) + '</span>' +
+               '</label>';
+      }).join('');
+
+      return '<div class="acc' + (expanded ? ' expanded' : '') + '">' +
+        '<div class="acc__head" data-toggle="' + dim.key + '">' +
+          '<span class="acc__arrow">▶</span>' +
+          '<span class="acc__name">' + hl(dim.label, state.dimSearch) + '</span>' +
+          badge +
+        '</div>' +
+        '<div class="acc__body">' +
+          '<div class="op-row">' +
+            '<span class="op-label">操作符：</span>' +
+            '<select class="op-select ' + (isEx ? 'is-exclude' : 'is-include') + '" data-op="' + dim.key + '">' +
+              '<option value="include"' + (isEx ? '' : ' selected') + '>包含</option>' +
+              '<option value="exclude"' + (isEx ? ' selected' : '') + '>排除</option>' +
+            '</select>' +
+            '<span class="op-tip">' + (isEx ? '勾选的值被排除，其余可见' : '仅勾选的值可见') + '</span>' +
+          '</div>' +
+          '<label class="check-all">' +
+            '<span class="cbx' + (allSel ? ' checked' : '') + (st.selected.length > 0 && !allSel ? ' indeterminate' : '') + '">' +
+              '<input type="checkbox" data-all="' + dim.key + '"' + (allSel ? ' checked' : '') + '>' +
+            '</span>' +
+            '<span>全选</span>' +
+            '<span class="check-all__count">已选 ' + st.selected.length + ' / ' + dim.values.length + '</span>' +
+          '</label>' +
+          '<div class="check-list">' + checks + '</div>' +
+          pager(dim.values.length, st.valPage, st.valPageSize, 'data-scope="val" data-dim="' + dim.key + '"').replace('class="pager"', 'class="pager val-pager"') +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  document.getElementById('accordion').addEventListener('click', function(e){
+    const head = e.target.closest('.acc__head');
+    if(head){
+      if(state.dimSearch.trim()) return;
+      const key = head.dataset.toggle;
+      state.dims[key].expanded = !state.dims[key].expanded;
+      renderAccordion();
+      return;
+    }
+    const btn = e.target.closest('button[data-act="page"]');
+    if(btn){
+      state.dims[btn.dataset.dim].valPage = Number(btn.dataset.page);
+      renderAccordion();
+    }
+  });
+  document.getElementById('accordion').addEventListener('change', function(e){
+    const t = e.target;
+    if(t.matches('select[data-op]')){
+      state.dims[t.dataset.op].operator = t.value;
+      markDirty();
+      renderAccordion();
+      return;
+    }
+    if(t.matches('input[data-all]')){
+      const dim = DATA.dimensions.find(function(d){ return d.key === t.dataset.all; });
+      state.dims[dim.key].selected = t.checked ? dim.values.slice() : [];
+      markDirty();
+      renderAccordion();
+      return;
+    }
+    if(t.matches('input[data-val]')){
+      const key = t.dataset.dim;
+      const val = t.dataset.val;
+      const st = state.dims[key];
+      if(t.checked){
+        if(st.selected.indexOf(val) < 0) st.selected.push(val);
+      } else {
+        st.selected = st.selected.filter(function(v){ return v !== val; });
+      }
+      markDirty();
+      renderAccordion();
+      return;
+    }
+    const sel = t.closest('select[data-act="size"]');
+    if(sel){
+      const key = sel.dataset.dim;
+      state.dims[key].valPageSize = Number(sel.value);
+      state.dims[key].valPage = 1;
+      renderAccordion();
+    }
+  });
+
+  window.onDimSearch = function(){
+    state.dimSearch = document.getElementById('dimSearch').value;
+    renderAccordion();
+  };
+  window.setDimFilter = function(f, el){
+    state.dimFilter = f;
+    setActiveFilter(el);
+    renderAccordion();
+  };
+
+  // ---------- 保存 / 取消 / 重置 ----------
+  function buildPayload(){
+    const permissions = {};
+    Object.keys(state.funcs).forEach(function(menuCode){
+      permissions[menuCode] = Object.keys(state.funcs[menuCode]).filter(function(k){ return state.funcs[menuCode][k]; });
+    });
+    const fieldPermissions = {};
+    Object.keys(state.fields).forEach(function(menuCode){
+      fieldPermissions[menuCode] = state.fields[menuCode]
+        .filter(fieldGranted)
+        .map(function(r){ return { field: r.label, canView: r.canView, canMask: r.canMask, canEdit: r.canEdit, canExport: r.canExport }; });
+    });
+    const dimensions = DATA.dimensions
+      .filter(isConfigured)
+      .map(function(d){
+        return { dimension: d.key, label: d.label, operator: state.dims[d.key].operator, values: state.dims[d.key].selected.slice() };
+      });
+    return {
+      role: 'budget_admin',
+      baseScope: state.baseScope,
+      defaultPolicy: state.globalMode,
+      dimensions: dimensions,
+      permissions: permissions,
+      fieldPermissions: fieldPermissions
+    };
+  }
+  window.onSave = function(){
+    const payload = buildPayload();
+    console.log('[原型] 保存载荷：', payload);
+    state.dirty = false;
+    document.getElementById('dirty').classList.remove('show');
+    toast('配置已保存（原型演示：已打印到控制台）');
+  };
+  window.onCancel = function(){
+    toast(state.dirty ? '已放弃未保存的修改（原型演示）' : '关闭抽屉（原型演示）');
+    state.dirty = false;
+    document.getElementById('dirty').classList.remove('show');
+  };
+  window.onReset = function(){
+    state.funcs = JSON.parse(JSON.stringify(SNAPSHOT.funcs));
+    state.fields = JSON.parse(JSON.stringify(SNAPSHOT.fields));
+    state.baseScope = SNAPSHOT.baseScope;
+    state.globalMode = SNAPSHOT.globalMode;
+    state.dims = JSON.parse(JSON.stringify(SNAPSHOT.dims));
+    state.menuSearch = '';
+    state.menuFilter = 'all';
+    state.fieldSearch = '';
+    state.fieldFilter = 'all';
+    state.dimSearch = '';
+    state.dimFilter = 'all';
+    document.getElementById('menuSearch').value = '';
+    document.getElementById('fieldSearch').value = '';
+    document.getElementById('dimSearch').value = '';
+    document.querySelector('#sub-func .filter-group').querySelectorAll('.filter-btn').forEach(function(b, i){
+      b.classList.toggle('active', i === 0);
+    });
+    document.querySelector('#sub-field .filter-group').querySelectorAll('.filter-btn').forEach(function(b, i){
+      b.classList.toggle('active', i === 0);
+    });
+    document.querySelector('.dim-toolbar .filter-group').querySelectorAll('.filter-btn').forEach(function(b, i){
+      b.classList.toggle('active', i === 0);
+    });
+    renderMenuList();
+    renderFunc();
+    renderField();
+    renderBaseScope();
+    renderGlobalSwitchUI();
+    renderAccordion();
+    state.dirty = false;
+    document.getElementById('dirty').classList.remove('show');
+    toast('已恢复为打开抽屉时的配置');
+  };
+
+  // ---------- 启动 ----------
+  renderModuleSelect();
+  renderMenuList();
+  renderFunc();
+  renderFieldHead();
+  renderField();
+  renderBaseScope();
+  renderGlobalSwitchUI();
+  renderAccordion();
+})();
+</script>
+</body>
+</html>

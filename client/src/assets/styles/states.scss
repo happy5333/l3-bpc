@@ -1,0 +1,90 @@
+/* 骨架屏 / 错误态 / 空态等补充样式（与 dashboard.scss 使用同一套 CSS 变量） */
+
+.app-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #eef0f4 25%, #f6f7fa 37%, #eef0f4 63%);
+  background-size: 400% 100%;
+  animation: skeleton-loading 1.2s ease infinite;
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+.todo-skeleton {
+  padding: 4px 0;
+}
+
+.todo-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+}
+
+.todo-skeleton-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.activity-skeleton {
+  padding: 2px 0;
+}
+
+.activity-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+
+.budget-skeleton-row {
+  display: grid;
+  grid-template-columns: 1fr 2fr 0.6fr;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.error-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 0;
+}
+
+.error-icon {
+  color: var(--danger);
+}
+
+.error-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.error-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.timeline-empty {
+  margin: 0;
+  padding: 28px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
