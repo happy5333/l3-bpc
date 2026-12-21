@@ -1,7 +1,7 @@
 # L3-BPC-SPEC-003 工作台 Dashboard
 
 - 关联需求：L3-BPC-REQ-003 用户工作台 Dashboard v1.5
-- 状态：草稿（待评审）
+- 状态：**已评审**（v1.3，2026-12-21；L3-BPC-REVIEW-009 结论通过，无 P0，无未闭环 P1；Dashboard store 8/8、i18n 5/5、auth 相关 43/43 前端用例通过，后端 93/93、集成 29/29、vue-tsc 与生产构建均通过；P2-1 组件目录命名差异、P2-2 三态组件无独立测试、P2-3 测试要点落地率、P2-4 Store roleOverride 为已知差异）
 - 版本：v1.3
 - 前置依赖：L3-BPC-SPEC-001 用户注册 v1.14（认证方案：httpOnly Cookie refresh、Pinia store 架构、路由守卫模式）
 - 适用分层：前端 `views → stores → mock data`；本期无后端改动
