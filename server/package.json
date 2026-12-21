@@ -12,8 +12,10 @@
     "dev": "node --watch src/server.js",
     "test": "node --test \"tests/*.test.js\"",
     "test:db": "node --env-file=.env --test \"tests/integration/*.test.js\"",
+    "ensure-db": "node scripts/migrate.js ensure-db",
     "migrate": "node scripts/migrate.js up",
-    "seed": "node scripts/seed-system.js"
+    "seed": "node scripts/seed-system.js",
+    "bootstrap-db": "bash -lc \"node scripts/migrate.js ensure-db && node scripts/migrate.js up && node scripts/seed-system.js\""
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
