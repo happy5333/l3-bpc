@@ -224,7 +224,8 @@
       "users": "用户管理",
       "roles": "角色与权限",
       "organizations": "组织架构",
-      "cycles": "预算周期"
+      "cycles": "预算周期",
+      "lineTemplates": "预算行项目"
     },
     "common": {
       "search": "查询",
@@ -259,7 +260,10 @@
       "fixErrors": "请先修正标红的字段",
       "tooLong": "不能超过 {max} 个字符",
       "nameHint": "必填，最多 {max} 个字符",
-      "keywordPlaceholder": "输入关键词搜索"
+      "keywordPlaceholder": "输入关键词搜索",
+      "loadError": "加载失败",
+      "updatedAt": "更新时间",
+      "enable": "启用"
     },
     "users": {
       "email": "邮箱",
@@ -386,6 +390,34 @@
       "codePlaceholder": "例如 fy2030",
       "codeInvalid": "周期编码需以字母或数字开头，只能包含字母、数字、下划线和连字符（2–50 位）",
       "dateHint": "必填，开始日期不能晚于结束日期"
+    },
+    "lineTemplates": {
+      "createTitle": "新建预算行项目",
+      "editTitle": "编辑预算行项目",
+      "code": "编码",
+      "name": "名称",
+      "budgetType": "预算类型",
+      "subjectCode": "关联科目",
+      "subjectCodePlaceholder": "如 6601（可选）",
+      "description": "说明",
+      "descriptionPlaceholder": "≤500 字，可选",
+      "sortOrder": "排序",
+      "typeRevenue": "收入",
+      "typeCost": "成本",
+      "typeSalary": "工资",
+      "typeExpense": "费用",
+      "typeStat": "统计",
+      "allStatus": "全部状态",
+      "allType": "全部类型",
+      "keywordPlaceholder": "输入编码或名称搜索",
+      "codePlaceholder": "如 EXP-TRAVEL，租户内唯一，创建后不可修改",
+      "namePlaceholder": "如 差旅费、产品销售收入",
+      "codeInvalid": "编码需为 2–50 位字母、数字或短横线",
+      "createSuccess": "预算行项目已创建",
+      "updateSuccess": "预算行项目已更新",
+      "statusSuccess": "预算行项目状态已更新",
+      "statusTitle": "确认状态变更",
+      "statusConfirm": "确认{status}预算行项目「{name}」？停用后不可被新的预算编制引用，历史引用保持不变。"
     },
     "drawer": {
       "title": "配置权限",

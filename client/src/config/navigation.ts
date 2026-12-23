@@ -76,6 +76,13 @@ export const NAV_ITEMS: NavItem[] = [
         path: '/system/budget-cycles',
         permission: 'cycle:read',
       },
+      {
+        key: 'master-line-templates',
+        titleKey: 'system.nav.lineTemplates',
+        icon: 'settings',
+        path: '/master/line-templates',
+        permission: 'lineTemplate:read',
+      },
     ],
   },
 ];

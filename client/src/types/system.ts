@@ -7,6 +7,23 @@ export type BaseScope = 'self' | 'org' | 'subtree' | 'all';
 export type DimensionPolicy = 'include' | 'exclude';
 export type SelectionMode = 'explicit' | 'all' | 'all_except';
 
+/** L3-BPC-SPEC-010 预算行项目主数据 */
+export type BudgetLineTemplateType = 'revenue' | 'cost' | 'salary' | 'expense' | 'stat';
+
+export interface BudgetLineTemplate {
+  id: number;
+  tenantId: number;
+  code: string;
+  name: string;
+  budgetType: BudgetLineTemplateType;
+  status: EntityStatus;
+  subjectCode: string | null;
+  description: string | null;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface PageResult<T> {
   items: T[];
   total: number;

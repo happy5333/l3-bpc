@@ -6,6 +6,13 @@
 /** 编码类字段（角色 / 组织 / 预算周期）共用规则：2–50 位，字母或数字开头，大小写均可 */
 export const CODE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{1,49}$/;
 
+/** 预算行项目编码：2–50 位字母、数字或短横线（与后端 zod regex 对齐） */
+export const LINE_TEMPLATE_CODE_PATTERN = /^[A-Za-z0-9-]{2,50}$/;
+
+export function validateLineTemplateCode(value: string): boolean {
+  return LINE_TEMPLATE_CODE_PATTERN.test(value.trim());
+}
+
 /** 邮箱规则与后端 zod .email() 对齐，另加 320 位长度上限 */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

@@ -148,6 +148,17 @@ const routes: RouteRecordRaw[] = [
           permission: 'cycle:read',
         },
       },
+      {
+        path: 'master/line-templates',
+        name: 'master-line-templates',
+        component: () => import('@/views/system/LineTemplatesView.vue'),
+        meta: {
+          tabKey: 'master-line-templates',
+          titleKey: 'system.nav.lineTemplates',
+          iconKey: 'settings',
+          permission: 'lineTemplate:read',
+        },
+      },
       ...placeholderRoutes,
     ],
   },
