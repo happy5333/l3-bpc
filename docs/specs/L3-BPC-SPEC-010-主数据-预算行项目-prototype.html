@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440">
+<title>BPC 主数据 · 预算行项目 原型</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif;
+    background: #f5f7fa; color: #303133; font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== 顶部标签页 ===== */
+  .tabs-bar {
+    height: 40px; background: #fff; border-bottom: 1px solid #e4e7ed;
+    display: flex; align-items: flex-end; padding: 0 16px; gap: 4px;
+  }
+  .tab-item {
+    height: 32px; padding: 0 16px; display: flex; align-items: center; gap: 6px;
+    font-size: 13px; color: #606266; cursor: pointer; border-radius: 4px 4px 0 0;
+    border: 1px solid transparent; border-bottom: none; user-select: none;
+  }
+  .tab-item:hover { color: #303133; }
+  .tab-item.active {
+    background: #1f3a5f; color: #fff; font-weight: 500;
+  }
+  .tab-close {
+    width: 14px; height: 14px; border-radius: 50%; font-size: 11px; line-height: 14px;
+    text-align: center; opacity: 0.6; cursor: pointer;
+  }
+  .tab-close:hover { opacity: 1; background: rgba(255,255,255,.2); }
+
+  /* ===== 页面主体 ===== */
+  .page-body { padding: 20px 24px; }
+
+  /* ===== 顶部工具栏（搜索 + 操作按钮） ===== */
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;
+  }
+  .toolbar-left { display: flex; align-items: center; gap: 12px; }
+  .search-box { position: relative; width: 260px; }
+  .search-icon {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    width: 16px; height: 16px; color: #909399; pointer-events: none;
+  }
+  .search-input {
+    width: 100%; height: 34px; padding: 0 12px 0 34px;
+    border: 1px solid #dcdfe6; border-radius: 4px; font-size: 13px; outline: none;
+    transition: border-color .2s;
+  }
+  .search-input:focus { border-color: #1f3a5f; }
+  .search-input::placeholder { color: #c0c4cc; }
+
+  .filter-select {
+    height: 34px; padding: 0 28px 0 12px;
+    border: 1px solid #dcdfe6; border-radius: 4px; font-size: 13px;
+    color: #606266; background: #fff; cursor: pointer; outline: none;
+    appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23909399' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 8px center; background-size: 12px;
+  }
+
+  .btn {
+    height: 34px; padding: 0 16px; border-radius: 4px; font-size: 13px;
+    border: 1px solid #dcdfe6; background: #fff; color: #606266;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    transition: all .2s;
+  }
+  .btn:hover { color: #1f3a5f; border-color: #1f3a5f; }
+  .btn-primary {
+    background: #1f3a5f; border-color: #1f3a5f; color: #fff; font-weight: 500;
+  }
+  .btn-primary:hover { background: #2e5282; border-color: #2e5282; color: #fff; }
+
+  /* ===== 表格 ===== */
+  .table-wrapper {
+    background: #fff; border: 1px solid #ebeef5; border-radius: 4px;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    background: #fafafa; text-align: left; font-size: 13px; font-weight: 500;
+    color: #606266; padding: 12px 16px; border-bottom: 1px solid #ebeef5;
+  }
+  tbody td {
+    padding: 14px 16px; border-bottom: 1px solid #f0f2f5;
+    font-size: 13px; color: #303133;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #f5f7fa; }
+
+  .cell-code {
+    font-family: 'SF Mono', Menlo, Consolas, monospace;
+    color: #1f3a5f; font-weight: 500;
+  }
+  .cell-name { font-weight: 500; }
+
+  /* ===== 预算类型 tag（5 种颜色） ===== */
+  .tag {
+    display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px;
+    font-size: 12px;
+  }
+  .tag-revenue   { background: #ecf5ff; color: #2e5282; }  /* 收入 - 蓝 */
+  .tag-cost      { background: #fdf6ec; color: #e67e22; }  /* 成本 - 橙 */
+  .tag-salary    { background: #f0f9eb; color: #67c23a; }  /* 工资 - 绿 */
+  .tag-expense   { background: #fef0f0; color: #f56c6c; }  /* 费用 - 红 */
+  .tag-stat      { background: #f4f4f5; color: #909399; }  /* 统计 - 灰 */
+
+  .tag-enabled   { background: #f0f9eb; color: #67c23a; }
+  .tag-disabled  { background: #f4f4f5; color: #909399; }
+
+  .op-link {
+    color: #1f3a5f; cursor: pointer; margin-right: 12px; font-size: 13px;
+    text-decoration: none;
+  }
+  .op-link:hover { color: #2e5282; }
+  .op-danger { color: #f56c6c; }
+  .op-danger:hover { color: #f78989; }
+
+  /* ===== 分页 ===== */
+  .pagination-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px; border-top: 1px solid #ebeef5;
+  }
+  .pagination-info { font-size: 13px; color: #606266; }
+  .pagination-controls { display: flex; align-items: center; gap: 8px; }
+  .page-size-select {
+    height: 28px; padding: 0 28px 0 10px;
+    border: 1px solid #dcdfe6; border-radius: 4px; font-size: 12px;
+    color: #606266; background: #fff; cursor: pointer; outline: none;
+    appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23909399' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 6px center; background-size: 10px;
+  }
+  .page-btn {
+    height: 28px; padding: 0 10px;
+    border: 1px solid #dcdfe6; border-radius: 4px; background: #fff;
+    font-size: 12px; color: #606266; cursor: pointer; outline: none;
+  }
+  .page-btn:hover { color: #1f3a5f; border-color: #1f3a5f; }
+  .page-btn:disabled { color: #c0c4cc; cursor: not-allowed; border-color: #ebeef5; }
+
+  /* ===== 抽屉 ===== */
+  .drawer-mask {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100;
+    opacity: 0; pointer-events: none; transition: opacity .25s;
+  }
+  .drawer-mask.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; right: -520px; width: 520px; height: 100vh;
+    background: #fff; z-index: 101; box-shadow: -4px 0 16px rgba(0,0,0,.08);
+    display: flex; flex-direction: column; transition: right .25s ease;
+  }
+  .drawer.open { right: 0; }
+  .drawer-head {
+    padding: 16px 20px; border-bottom: 1px solid #ebeef5;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .drawer-title { font-size: 15px; font-weight: 600; color: #303133; }
+  .drawer-close {
+    width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: #909399; cursor: pointer; border-radius: 4px;
+  }
+  .drawer-close:hover { background: #f5f7fa; color: #606266; }
+  .drawer-body { flex: 1; padding: 20px; overflow-y: auto; }
+  .drawer-foot {
+    padding: 12px 20px; border-top: 1px solid #ebeef5;
+    display: flex; justify-content: flex-end; gap: 8px;
+  }
+
+  .form-row { margin-bottom: 18px; }
+  .form-label {
+    display: block; font-size: 13px; color: #606266; margin-bottom: 6px;
+  }
+  .form-label .req { color: #f56c6c; margin-right: 2px; }
+  .form-control {
+    width: 100%; height: 34px; padding: 0 12px;
+    border: 1px solid #dcdfe6; border-radius: 4px; font-size: 13px;
+    outline: none; transition: border-color .2s; background: #fff;
+  }
+  .form-control:focus { border-color: #1f3a5f; }
+  .form-control:disabled { background: #f5f7fa; color: #909399; cursor: not-allowed; }
+  .form-textarea {
+    min-height: 72px; padding: 8px 12px; resize: vertical; font-family: inherit;
+  }
+  .form-hint { font-size: 12px; color: #c0c4cc; margin-top: 4px; }
+
+  /* 预算类型单选按钮（5 选 1，横向） */
+  .type-radio-group {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+  }
+  .type-radio {
+    height: 34px; display: flex; align-items: center; justify-content: center;
+    border: 1px solid #dcdfe6; border-radius: 4px; cursor: pointer;
+    font-size: 13px; color: #606266; transition: all .15s;
+    background: #fff; user-select: none;
+  }
+  .type-radio:hover { border-color: #1f3a5f; color: #1f3a5f; }
+  .type-radio.active {
+    border-color: #1f3a5f; background: #1f3a5f; color: #fff; font-weight: 500;
+  }
+
+  /* ===== 停用确认弹窗 ===== */
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 200;
+    display: none; align-items: center; justify-content: center;
+  }
+  .modal-mask.open { display: flex; }
+  .modal {
+    width: 400px; background: #fff; border-radius: 6px; overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,.12);
+  }
+  .modal-head {
+    padding: 16px 20px 0; font-size: 15px; font-weight: 600;
+    display: flex; align-items: center; gap: 8px; color: #303133;
+  }
+  .modal-icon-warn {
+    width: 20px; height: 20px; border-radius: 50%; background: #e6a23c;
+    color: #fff; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+  }
+  .modal-body { padding: 12px 20px 16px; font-size: 13px; color: #606266; line-height: 1.6; }
+  .modal-foot {
+    padding: 12px 20px; border-top: 1px solid #ebeef5;
+    display: flex; justify-content: flex-end; gap: 8px;
+  }
+
+  /* ===== toast ===== */
+  .toast {
+    position: fixed; top: 60px; left: 50%; transform: translateX(-50%) translateY(-20px);
+    background: #fff; border: 1px solid #ebeef5; border-radius: 4px;
+    padding: 10px 20px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.08);
+    z-index: 300; opacity: 0; transition: all .3s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast-success { border-left: 3px solid #67c23a; color: #67c23a; }
+</style>
+</head>
+<body>
+
+<!-- ===== 顶部标签页 ===== -->
+<div class="tabs-bar">
+  <div class="tab-item">工作台</div>
+  <div class="tab-item">角色与权限</div>
+  <div class="tab-item">用户管理</div>
+  <div class="tab-item active">预算行项目<span class="tab-close">×</span></div>
+</div>
+
+<div class="page-body">
+
+  <!-- ===== 顶部工具栏 ===== -->
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+        </svg>
+        <input class="search-input" placeholder="输入关键词搜索">
+      </div>
+      <select class="filter-select">
+        <option>全部状态</option>
+        <option>启用</option>
+        <option>停用</option>
+      </select>
+      <select class="filter-select" id="typeFilter" onchange="filterByType()">
+        <option value="">全部类型</option>
+        <option value="revenue">收入</option>
+        <option value="cost">成本</option>
+        <option value="salary">工资</option>
+        <option value="expense">费用</option>
+        <option value="stat">统计</option>
+      </select>
+      <button class="btn btn-primary">查询</button>
+      <button class="btn">重置</button>
+    </div>
+    <div>
+      <button class="btn btn-primary" onclick="openDrawer('create')">+ 新建</button>
+    </div>
+  </div>
+
+  <!-- ===== 表格 ===== -->
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 140px;">编码</th>
+          <th>名称</th>
+          <th style="width: 100px;">预算类型</th>
+          <th style="width: 100px;">关联科目</th>
+          <th style="width: 80px;">状态</th>
+          <th style="width: 160px;">更新时间</th>
+          <th style="width: 200px;">操作</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <tr data-type="expense">
+          <td class="cell-code">EXP-TRAVEL</td>
+          <td class="cell-name">差旅费</td>
+          <td><span class="tag tag-expense">费用</span></td>
+          <td>6601</td>
+          <td><span class="tag tag-enabled">启用</span></td>
+          <td>2026/12/15 10:05</td>
+          <td>
+            <span class="op-link" onclick="openDrawer('edit')">编辑</span>
+            <span class="op-link op-danger" onclick="openDisable('差旅费')">停用</span>
+          </td>
+        </tr>
+        <tr data-type="expense">
+          <td class="cell-code">EXP-SOFT</td>
+          <td class="cell-name">软件授权费</td>
+          <td><span class="tag tag-expense">费用</span></td>
+          <td>6404</td>
+          <td><span class="tag tag-enabled">启用</span></td>
+          <td>2026/12/15 10:08</td>
+          <td>
+            <span class="op-link" onclick="openDrawer('edit')">编辑</span>
+            <span class="op-link op-danger" onclick="openDisable('软件授权费')">停用</span>
+          </td>
+        </tr>
+        <tr data-type="cost">
+          <td class="cell-code">COST-SERVER</td>
+          <td class="cell-name">服务器租赁费</td>
+          <td><span class="tag tag-cost">成本</span></td>
+          <td>6402</td>
+          <td><span class="tag tag-enabled">启用</span></td>
+          <td>2026/12/15 10:10</td>
+          <td>
+            <span class="op-link" onclick="openDrawer('edit')">编辑</span>
+            <span class="op-link op-danger" onclick="openDisable('服务器租赁费')">停用</span>
+          </td>
+        </tr>
+        <tr data-type="salary">
+          <td class="cell-code">SALARY-BASE</td>
+          <td class="cell-name">基本工资</td>
+          <td><span class="tag tag-salary">工资</span></td>
+          <td>6603</td>
+          <td><span class="tag tag-enabled">启用</span></td>
+          <td>2026/12/15 10:12</td>
+          <td>
+            <span class="op-link" onclick="openDrawer('edit')">编辑</span>
+            <span class="op-link op-danger" onclick="openDisable('基本工资')">停用</span>
+          </td>
+        </tr>
+        <tr data-type="stat">
+          <td class="cell-code">STAT-HEADCOUNT</td>
+          <td class="cell-name">员工人数（统计）</td>
+          <td><span class="tag tag-stat">统计</span></td>
+          <td>—</td>
+          <td><span class="tag tag-enabled">启用</span></td>
+          <td>2026/12/15 10:15</td>
+          <td>
+            <span class="op-link" onclick="openDrawer('edit')">编辑</span>
+            <span class="op-link op-danger" onclick="openDisable('员工人数（统计）')">停用</span>
+          </td>
+        </tr>
+        <tr data-type="revenue">
+          <td class="cell-code">REV-PROD</td>
+          <td class="cell-name">产品销售收入</td>
+          <td><span class="tag tag-revenue">收入</span></td>
+          <td>6001</td>
+          <td><span class="tag tag-enabled">启用</span></td>
+          <td>2026/12/15 11:05</td>
+          <td>
+            <span class="op-link" onclick="openDrawer('edit')">编辑</span>
+            <span class="op-link op-danger" onclick="openDisable('产品销售收入')">停用</span>
+          </td>
+        </tr>
+        <tr data-type="revenue">
+          <td class="cell-code">REV-SVC</td>
+          <td class="cell-name">服务收入</td>
+          <td><span class="tag tag-revenue">收入</span></td>
+          <td>6051</td>
+          <td><span class="tag tag-enabled">启用</span></td>
+          <td>2026/12/15 11:08</td>
+          <td>
+            <span class="op-link" onclick="openDrawer('edit')">编辑</span>
+            <span class="op-link op-danger" onclick="openDisable('服务收入')">停用</span>
+          </td>
+        </tr>
+        <tr data-type="expense">
+          <td class="cell-code">EXP-RENT</td>
+          <td class="cell-name">办公场地租赁费</td>
+          <td><span class="tag tag-expense">费用</span></td>
+          <td>6402</td>
+          <td><span class="tag tag-disabled">停用</span></td>
+          <td>2025/12/31 18:00</td>
+          <td>
+            <span class="op-link" onclick="openDrawer('edit')">编辑</span>
+            <span class="op-link" style="color: #67c23a;" onclick="openEnable('办公场地租赁费')">启用</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ===== 分页 ===== -->
+    <div class="pagination-bar">
+      <div class="pagination-info">共 8 条 第 1 页/1</div>
+      <div class="pagination-controls">
+        <select class="page-size-select">
+          <option>20 条/页</option>
+          <option>50 条/页</option>
+          <option>100 条/页</option>
+        </select>
+        <button class="page-btn" disabled>上一页</button>
+        <button class="page-btn" disabled>下一页</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== 抽屉 ===== -->
+<div class="drawer-mask" id="drawerMask" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div class="drawer-title" id="drawerTitle">新建预算行项目</div>
+    <span class="drawer-close" onclick="closeDrawer()">×</span>
+  </div>
+  <div class="drawer-body">
+
+    <div class="form-row">
+      <label class="form-label"><span class="req">*</span>编码</label>
+      <input class="form-control" id="fCode" placeholder="如 EXP-TRAVEL，租户内唯一，创建后不可修改">
+      <div class="form-hint">2–50 位字母、数字、短横线；创建后不可修改</div>
+    </div>
+
+    <div class="form-row">
+      <label class="form-label"><span class="req">*</span>名称</label>
+      <input class="form-control" placeholder="如 差旅费、产品销售收入（1–100 字）">
+    </div>
+
+    <div class="form-row">
+      <label class="form-label"><span class="req">*</span>预算类型</label>
+      <div class="type-radio-group" id="typeGroup">
+        <div class="type-radio" data-value="revenue" onclick="selectType(this)">收入</div>
+        <div class="type-radio active" data-value="cost" onclick="selectType(this)">成本</div>
+        <div class="type-radio" data-value="salary" onclick="selectType(this)">工资</div>
+        <div class="type-radio" data-value="expense" onclick="selectType(this)">费用</div>
+        <div class="type-radio" data-value="stat" onclick="selectType(this)">统计</div>
+      </div>
+      <div class="form-hint">5 选 1；统计类仅用于归集人数/工数等指标，不参与金额编制</div>
+    </div>
+
+    <div class="form-row">
+      <label class="form-label">关联财务科目编码</label>
+      <input class="form-control" placeholder="如 6601、6001（可选）">
+      <div class="form-hint">可选；为预算 vs 实际取实际数预留；统计类通常不关联科目</div>
+    </div>
+
+    <div class="form-row">
+      <label class="form-label">排序</label>
+      <input class="form-control" type="number" value="0">
+    </div>
+
+    <div class="form-row">
+      <label class="form-label">说明</label>
+      <textarea class="form-control form-textarea" placeholder="≤500 字，可选"></textarea>
+    </div>
+
+  </div>
+  <div class="drawer-foot">
+    <button class="btn" onclick="closeDrawer()">取消</button>
+    <button class="btn btn-primary" onclick="saveDrawer()">保存</button>
+  </div>
+</div>
+
+<!-- ===== 停用确认 ===== -->
+<div class="modal-mask" id="disableMask">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-icon-warn">!</span>
+      <span>确认停用该预算行项目？</span>
+    </div>
+    <div class="modal-body" id="disableBody">
+      停用后，该预算行项目将不可被新的预算编制引用。历史编制中的引用保持不变。
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeDisable()">取消</button>
+      <button class="btn btn-primary" style="background: #f56c6c; border-color: #f56c6c;" onclick="confirmDisable()">确认停用</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast toast-success" id="toast">✓ 操作成功</div>
+
+<script>
+  function openDrawer(mode) {
+    document.getElementById('drawerTitle').textContent = mode === 'create' ? '新建预算行项目' : '编辑预算行项目';
+    document.getElementById('fCode').disabled = mode === 'edit';
+    document.getElementById('drawer').classList.add('open');
+    document.getElementById('drawerMask').classList.add('open');
+  }
+  function closeDrawer() {
+    document.getElementById('drawer').classList.remove('open');
+    document.getElementById('drawerMask').classList.remove('open');
+  }
+  function saveDrawer() {
+    closeDrawer();
+    showToast('✓ 保存成功');
+  }
+  function selectType(el) {
+    document.querySelectorAll('.type-radio').forEach(r => r.classList.remove('active'));
+    el.classList.add('active');
+  }
+  function openDisable(name) {
+    document.getElementById('disableBody').innerHTML = `确认停用预算行项目 <b>${name}</b>？<br>停用后，该预算行项目将不可被新的预算编制引用。历史编制中的引用保持不变。`;
+    document.getElementById('disableMask').classList.add('open');
+  }
+  function openEnable(name) {
+    showToast('✓ 已启用「' + name + '」');
+  }
+  function closeDisable() { document.getElementById('disableMask').classList.remove('open'); }
+  function confirmDisable() { closeDisable(); showToast('✓ 已停用'); }
+
+  function filterByType() {
+    const v = document.getElementById('typeFilter').value;
+    document.querySelectorAll('#tableBody tr').forEach(tr => {
+      tr.style.display = (!v || tr.dataset.type === v) ? '' : 'none';
+    });
+  }
+
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+</script>
+</body>
+</html>
