@@ -224,8 +224,7 @@
       "users": "用户管理",
       "roles": "角色与权限",
       "organizations": "组织架构",
-      "cycles": "预算周期",
-      "lineTemplates": "预算行项目"
+      "cycles": "预算周期"
     },
     "common": {
       "search": "查询",
@@ -581,6 +580,11 @@
       "product.desc": "按产品线划分的业务范围",
       "customerLevel.desc": "按客户等级划分的业务范围",
       "projectType.desc": "按项目类型划分的业务范围"
+    }
+  },
+  "master": {
+    "nav": {
+      "lineTemplates": "预算行项目"
     }
   }
 }

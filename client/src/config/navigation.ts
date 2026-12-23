@@ -41,7 +41,15 @@ export const NAV_ITEMS: NavItem[] = [
     key: 'masterdata',
     titleKey: 'dashboard.sidebar.masterData',
     icon: 'settings',
-    path: '/placeholder/master-data',
+    children: [
+      {
+        key: 'master-line-templates',
+        titleKey: 'master.nav.lineTemplates',
+        icon: 'settings',
+        path: '/master/line-templates',
+        permission: 'lineTemplate:read',
+      },
+    ],
   },
   {
     key: 'system',
@@ -75,13 +83,6 @@ export const NAV_ITEMS: NavItem[] = [
         icon: 'calendar',
         path: '/system/budget-cycles',
         permission: 'cycle:read',
-      },
-      {
-        key: 'master-line-templates',
-        titleKey: 'system.nav.lineTemplates',
-        icon: 'settings',
-        path: '/master/line-templates',
-        permission: 'lineTemplate:read',
       },
     ],
   },

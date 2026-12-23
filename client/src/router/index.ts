@@ -154,7 +154,7 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/system/LineTemplatesView.vue'),
         meta: {
           tabKey: 'master-line-templates',
-          titleKey: 'system.nav.lineTemplates',
+          titleKey: 'master.nav.lineTemplates',
           iconKey: 'settings',
           permission: 'lineTemplate:read',
         },
