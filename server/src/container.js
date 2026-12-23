@@ -13,6 +13,7 @@ import * as roleDimensionRuleRepository from './repositories/role-dimension-rule
 import * as systemParamRepository from './repositories/system-param.repository.js';
 import * as tenantRepository from './repositories/tenant.repository.js';
 import * as passwordResetTokenRepository from './repositories/password-reset-token.repository.js';
+import * as budgetLineTemplateRepository from './repositories/budget-line-template.repository.js';
 import { withTransaction } from './db/pool.js';
 import { hashPassword, verifyPassword } from './utils/password.js';
 import {
@@ -37,6 +38,7 @@ import { createSystemUserService } from './services/system/user.service.js';
 import { createSystemRoleService } from './services/system/role.service.js';
 import { createSystemOrganizationService } from './services/system/organization.service.js';
 import { createBudgetCycleService } from './services/system/budget-cycle.service.js';
+import { createBudgetLineTemplateService } from './services/system/budget-line-template.service.js';
 import { createPermissionCatalogService } from './services/system/permission-catalog.service.js';
 import { createBusinessDimensionService } from './services/system/business-dimension.service.js';
 import { createRolePermissionConfigService } from './services/system/role-permission-config.service.js';
@@ -147,6 +149,13 @@ export const budgetCycleService = createBudgetCycleService({
   auditService,
 });
 
+export const budgetLineTemplateService = createBudgetLineTemplateService({
+  budgetLineTemplateRepository,
+  tenantRepository,
+  withTransaction,
+  auditService,
+});
+
 export const permissionCatalogService = createPermissionCatalogService({ permissionCatalogRepository });
 
 export const businessDimensionService = createBusinessDimensionService({ dimensionRepository });
@@ -186,4 +195,5 @@ export const repositories = {
   systemParamRepository,
   tenantRepository,
   passwordResetTokenRepository,
+  budgetLineTemplateRepository,
 };

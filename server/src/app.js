@@ -6,6 +6,7 @@ import { logger } from './utils/logger.js';
 import { ERROR_CODES } from './utils/errors.js';
 import authRoutes from './routes/auth.routes.js';
 import systemRoutes from './routes/system.routes.js';
+import masterRoutes from './routes/master.routes.js';
 import { createOriginCheck } from './middlewares/origin-check.js';
 import { errorHandler, notFoundHandler } from './middlewares/error-handler.js';
 
@@ -69,6 +70,9 @@ app.use('/api/auth', authRoutes);
 
 app.use('/api/system', createOriginCheck({ allowedOrigins: env.ALLOWED_ORIGINS }));
 app.use('/api/system', systemRoutes);
+
+app.use('/api/master', createOriginCheck({ allowedOrigins: env.ALLOWED_ORIGINS }));
+app.use('/api/master', masterRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
