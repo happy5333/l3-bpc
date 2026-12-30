@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { defineStore } from 'pinia';
 
 export interface AppTab {
@@ -16,12 +16,36 @@ const HOME_TAB: AppTab = {
   closable: false,
 };
 
+const STORAGE_KEY = 'bpc.appTabs';
+
+interface PersistShape {
+  tabs: AppTab[];
+  activeKey: string;
+}
+
+function loadPersisted(): PersistShape | null {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw) as PersistShape;
+    if (!Array.isArray(data?.tabs) || !data.activeKey) return null;
+    // 首页不可关闭，强制位于首位
+    const rest = data.tabs.filter((t) => t.key !== HOME_TAB.key);
+    return { tabs: [{ ...HOME_TAB }, ...rest], activeKey: data.activeKey };
+  } catch {
+    return null;
+  }
+}
+
 /**
- * 应用级多页签（一个页签 = 一个页面），由路由驱动增删，仅存内存。
+ * 应用级多页签（一个页签 = 一个页面），由路由驱动增删。
+ * 通过 sessionStorage 持久化：刷新页面保留所有页签与激活项；
+ * 关闭浏览器标签页或退出登录（reset）时清空。
  */
 export const useAppTabsStore = defineStore('appTabs', () => {
-  const tabs = ref<AppTab[]>([{ ...HOME_TAB }]);
-  const activeKey = ref<string>(HOME_TAB.key);
+  const persisted = loadPersisted();
+  const tabs = ref<AppTab[]>(persisted?.tabs ?? [{ ...HOME_TAB }]);
+  const activeKey = ref<string>(persisted?.activeKey ?? HOME_TAB.key);
 
   const homeTab = computed(() => tabs.value[0]);
 
@@ -61,7 +85,29 @@ export const useAppTabsStore = defineStore('appTabs', () => {
   function reset(): void {
     tabs.value = [{ ...HOME_TAB }];
     activeKey.value = HOME_TAB.key;
+    try {
+      sessionStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore
+    }
   }
+
+  // 任何变更都写回 sessionStorage，刷新页面可恢复
+  watch(
+    [tabs, activeKey],
+    () => {
+      try {
+        const payload: PersistShape = {
+          tabs: tabs.value.map((t) => ({ ...t })),
+          activeKey: activeKey.value,
+        };
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch {
+        // ignore
+      }
+    },
+    { deep: true },
+  );
 
   return { tabs, activeKey, homeTab, syncFromRoute, closeTab, reset };
 });

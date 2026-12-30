@@ -1,21 +1,20 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import AppIcon from '@/components/AppIcon.vue';
 import { NAV_ITEMS, visibleNavItems, type NavItem } from '@/config/navigation';
 import { useAppTabsStore } from '@/stores/app-tabs';
 import { usePermissionStore } from '@/stores/permission';
+import { useSidebarStore } from '@/stores/sidebar';
 
 const { t } = useI18n();
 const router = useRouter();
 const tabs = useAppTabsStore();
 const permission = usePermissionStore();
+const sidebar = useSidebarStore();
 
 const items = computed(() => visibleNavItems(NAV_ITEMS, (code) => permission.has(code)));
-
-// 默认展开含当前页的分组
-const expanded = ref<Record<string, boolean>>({ system: true });
 
 function isGroup(item: NavItem): boolean {
   return Boolean(item.children?.length);
@@ -26,11 +25,12 @@ function groupActive(item: NavItem): boolean {
 }
 
 function toggleGroup(item: NavItem) {
-  expanded.value[item.key] = !isExpanded(item);
+  sidebar.setExpanded(item.key, !isExpanded(item));
 }
 
 function isExpanded(item: NavItem): boolean {
-  return expanded.value[item.key] ?? groupActive(item);
+  // 显式设置优先；未设置时若当前路由在该分组下则自动展开，否则收起（默认只显示一级菜单）
+  return sidebar.expanded[item.key] ?? groupActive(item);
 }
 
 function go(path?: string) {

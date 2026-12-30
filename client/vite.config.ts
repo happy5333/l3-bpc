@@ -13,6 +13,11 @@ export default defineConfig({
     host: true,
     port: 5173,
     strictPort: false,
+    // WSL 跨文件系统（/mnt/c）下 inotify 无法感知 Windows 侧改动，强制轮询
+    watch: {
+      usePolling: true,
+      interval: 300,
+    },
     proxy: {
       '/api': {
         target: 'http://localhost:3000',

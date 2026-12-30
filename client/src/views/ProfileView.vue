@@ -1,11 +1,19 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
+import { useAppTabsStore } from '@/stores/app-tabs';
+import { useUnsavedStore } from '@/stores/unsaved';
+import { useSidebarStore } from '@/stores/sidebar';
 
+const { t } = useI18n();
 const auth = useAuthStore();
 const router = useRouter();
+const tabs = useAppTabsStore();
+const unsaved = useUnsavedStore();
+const sidebar = useSidebarStore();
 const loading = ref(true);
 const loggingOut = ref(false);
 
@@ -25,11 +33,31 @@ onMounted(async () => {
 });
 
 async function onLogout() {
-  loggingOut.value = true;
+  // 有未保存修改时先确认，避免误退导致数据丢失
+  if (unsaved.hasAnyDirty) {
+    try {
+      await ElMessageBox.confirm(
+        t('system.common.logoutUnsavedConfirm', { count: unsaved.count }),
+        t('system.common.logoutUnsavedTitle'),
+        {
+          type: 'warning',
+          confirmButtonText: t('system.common.logoutAnyway'),
+          cancelButtonText: t('system.common.cancel'),
+        },
+      );
+    } catch {
+      return; // 用户取消
+    }
+  }
 
+  loggingOut.value = true;
   try {
     await auth.logout();
-    ElMessage.success('已退出登录');
+    // 关闭所有页签、清空未保存标记、收起所有菜单分组（再次登录只显示一级菜单）
+    tabs.reset();
+    unsaved.reset();
+    sidebar.reset();
+    ElMessage.success(t('system.common.logoutSuccess'));
   } finally {
     loggingOut.value = false;
     await router.push('/login');
