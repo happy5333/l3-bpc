@@ -7,10 +7,14 @@ function isDuplicateEntry(error) {
 
 export function createBudgetLineTemplateService({
   budgetLineTemplateRepository,
+  budgetSubItemRepository,
   tenantRepository,
   withTransaction,
   auditService,
+  fieldPermissionService,
 }) {
+  const MENU_CODE = 'master.line-templates';
+
   async function detail(tenantId, lineId) {
     const item = await budgetLineTemplateRepository.findById(tenantId, lineId);
     if (!item) throw new DomainError('预算行项目不存在', ERROR_CODES.LINE_TEMPLATE_NOT_FOUND);
@@ -18,7 +22,7 @@ export function createBudgetLineTemplateService({
   }
 
   return {
-    async list(tenantId, query = {}) {
+    async list(tenantId, query = {}, userId = null) {
       const page = Math.max(1, Number(query.page ?? 1));
       const pageSize = Math.min(100, Math.max(1, Number(query.pageSize ?? 20)));
       const keyword = (query.keyword ?? '').trim();
@@ -34,11 +38,18 @@ export function createBudgetLineTemplateService({
         offset: (page - 1) * pageSize,
       });
 
-      return { items, total, page, pageSize };
+      const filtered = userId
+        ? await fieldPermissionService.applyToItems(tenantId, userId, MENU_CODE, items)
+        : items;
+
+      return { items: filtered, total, page, pageSize };
     },
 
-    async detail(tenantId, lineId) {
-      return detail(tenantId, lineId);
+    async detail(tenantId, lineId, userId = null) {
+      const item = await detail(tenantId, lineId);
+      if (!userId) return item;
+      const [filtered] = await fieldPermissionService.applyToItems(tenantId, userId, MENU_CODE, [item]);
+      return filtered;
     },
 
     async create(tenantId, payload, auditContext) {
@@ -60,6 +71,7 @@ export function createBudgetLineTemplateService({
               subjectCode: payload.subjectCode?.trim() || null,
               description: payload.description?.trim() || null,
               sortOrder: payload.sortOrder ?? 0,
+              enableSub: !!payload.enableSub,
               createdBy: auditContext?.actorUserId ?? null,
             },
             connection,
@@ -96,9 +108,21 @@ export function createBudgetLineTemplateService({
       const nextDescription =
         payload.description !== undefined ? (payload.description?.trim() || null) : before.description;
       const nextSortOrder = payload.sortOrder !== undefined ? payload.sortOrder : before.sortOrder;
+      const nextEnableSub = payload.enableSub !== undefined ? !!payload.enableSub : !!before.enableSub;
 
       // code / budgetType 不可改（SPEC-010 §6.4）：body 带这两个字段时忽略并告警
       await withTransaction(async (connection) => {
+        // 关闭"启用明细子项"前必须确认该行项目下没有任何子项
+        if (before.enableSub && !nextEnableSub && budgetSubItemRepository) {
+          const subCount = await budgetSubItemRepository.countByLine(tenantId, lineId, connection);
+          if (subCount > 0) {
+            throw new DomainError(
+              '该行项目下已配置子项，请先删除全部子项后再关闭',
+              ERROR_CODES.LINE_TEMPLATE_HAS_SUB_ITEMS,
+            );
+          }
+        }
+
         await budgetLineTemplateRepository.updateInfo(
           {
             tenantId,
@@ -107,6 +131,7 @@ export function createBudgetLineTemplateService({
             subjectCode: nextSubjectCode,
             description: nextDescription,
             sortOrder: nextSortOrder,
+            enableSub: nextEnableSub,
             updatedBy: auditContext?.actorUserId ?? null,
           },
           connection,
@@ -124,12 +149,14 @@ export function createBudgetLineTemplateService({
             subjectCode: before.subjectCode,
             description: before.description,
             sortOrder: before.sortOrder,
+            enableSub: !!before.enableSub,
           },
           after: {
             name: nextName,
             subjectCode: nextSubjectCode,
             description: nextDescription,
             sortOrder: nextSortOrder,
+            enableSub: nextEnableSub,
           },
         });
       });

@@ -4,7 +4,11 @@ export function createBudgetLineTemplateController({ budgetLineTemplateService, 
   return {
     async list(req, res, next) {
       try {
-        const result = await budgetLineTemplateService.list(req.tenant.tenantId, req.validatedQuery);
+        const result = await budgetLineTemplateService.list(
+          req.tenant.tenantId,
+          req.validatedQuery,
+          req.tenant.userId,
+        );
         res.json({ code: 0, message: 'ok', data: result });
       } catch (error) {
         next(error);
@@ -13,7 +17,11 @@ export function createBudgetLineTemplateController({ budgetLineTemplateService, 
 
     async detail(req, res, next) {
       try {
-        const item = await budgetLineTemplateService.detail(req.tenant.tenantId, req.validatedParams.lineId);
+        const item = await budgetLineTemplateService.detail(
+          req.tenant.tenantId,
+          req.params.lineId,
+          req.tenant.userId,
+        );
         res.json({ code: 0, message: 'ok', data: item });
       } catch (error) {
         next(error);
@@ -24,7 +32,7 @@ export function createBudgetLineTemplateController({ budgetLineTemplateService, 
       try {
         const item = await budgetLineTemplateService.create(
           req.tenant.tenantId,
-          req.validatedBody,
+          req.body,
           auditContextFromRequest(req),
         );
         res.status(201).json({ code: 0, message: 'ok', data: item });
@@ -37,8 +45,8 @@ export function createBudgetLineTemplateController({ budgetLineTemplateService, 
       try {
         const item = await budgetLineTemplateService.update(
           req.tenant.tenantId,
-          req.validatedParams.lineId,
-          req.validatedBody,
+          req.params.lineId,
+          req.body,
           auditContextFromRequest(req),
         );
         res.json({ code: 0, message: 'ok', data: item });
@@ -51,8 +59,8 @@ export function createBudgetLineTemplateController({ budgetLineTemplateService, 
       try {
         const item = await budgetLineTemplateService.setStatus(
           req.tenant.tenantId,
-          req.validatedParams.lineId,
-          req.validatedBody.status,
+          req.params.lineId,
+          req.body.status,
           auditContextFromRequest(req),
         );
         res.json({ code: 0, message: 'ok', data: item });

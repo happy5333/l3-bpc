@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>费用标准 - 页面原型 v2</title>
+<style>
+  :root {
+    --primary: #2c5282;
+    --primary-600: #2b4c7e;
+    --primary-50: #eef3fa;
+    --primary-100: #dce6f3;
+    --danger: #e74c3c;
+    --success: #27ae60;
+    --warning: #f39c12;
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --text-1: #1a202c;
+    --text-2: #4a5568;
+    --text-3: #718096;
+    --text-4: #a0aec0;
+    --border: #e2e8f0;
+    --border-light: #edf2f7;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.06);
+    --shadow-lg: 0 12px 40px rgba(0,0,0,0.12);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text-2);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ========== 页面骨架 ========== */
+  .page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 20px 24px 24px;
+    gap: 16px;
+    overflow: hidden;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-shrink: 0;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .breadcrumb {
+    font-size: 12px;
+    color: var(--text-3);
+    margin-bottom: 8px;
+    letter-spacing: 0.3px;
+  }
+  .breadcrumb .sep { color: var(--text-4); margin: 0 8px; }
+  .breadcrumb .current { color: var(--text-2); font-weight: 500; }
+
+  .page-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-1);
+    letter-spacing: -0.3px;
+  }
+  .page-subtitle {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--text-3);
+  }
+
+  .header-right { display: flex; align-items: center; gap: 10px; }
+
+  .link-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 38px; padding: 0 14px;
+    font-size: 13px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.15s;
+  }
+  .link-chip:hover { border-color: var(--primary); box-shadow: var(--shadow-md); }
+  .link-chip .lbl { color: var(--text-3); font-size: 12px; }
+  .link-chip b { color: var(--text-1); font-weight: 600; }
+  .link-chip .code {
+    font-family: Consolas, Menlo, monospace;
+    font-size: 11px; color: var(--text-3);
+    background: var(--border-light);
+    padding: 2px 6px; border-radius: 4px;
+  }
+
+  .btn {
+    height: 38px; padding: 0 16px;
+    font-size: 13px; font-weight: 500;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text-2);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary); }
+  .btn--primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(44, 82, 130, 0.25);
+  }
+  .btn--primary:hover {
+    background: var(--primary-600);
+    border-color: var(--primary-600);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(44, 82, 130, 0.35);
+  }
+  .btn--ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--text-3);
+  }
+  .btn--ghost:hover { background: var(--border-light); color: var(--text-1); }
+
+  /* ========== 主体布局 ========== */
+  .layout {
+    flex: 1;
+    display: flex;
+    gap: 16px;
+    min-height: 0;
+  }
+
+  /* ========== 左侧：子项导航 ========== */
+  .sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .sidebar-head {
+    padding: 16px 16px 12px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .sidebar-head h3 {
+    margin: 0 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-1);
+  }
+  .sidebar-head .hint {
+    font-size: 11px;
+    color: var(--text-4);
+  }
+
+  .sidebar-search {
+    position: relative;
+    padding: 12px 14px 8px;
+  }
+  .sidebar-search input {
+    width: 100%;
+    height: 34px;
+    padding: 0 10px 0 32px;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    outline: none;
+    background: var(--bg);
+    transition: all 0.15s;
+  }
+  .sidebar-search input:focus {
+    background: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(44, 82, 130, 0.08);
+  }
+  .sidebar-search svg {
+    position: absolute; left: 26px; top: 50%;
+    transform: translateY(-40%);
+    color: var(--text-4);
+    pointer-events: none;
+  }
+
+  .nav-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 8px 12px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    margin-bottom: 2px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .nav-item:hover { background: var(--border-light); }
+  .nav-item.is-active {
+    background: var(--primary-50);
+    color: var(--primary);
+  }
+  .nav-item.is-active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 50%; transform: translateY(-50%);
+    width: 3px; height: 20px;
+    background: var(--primary);
+    border-radius: 0 2px 2px 0;
+  }
+
+  .nav-item .icon {
+    width: 32px; height: 32px;
+    border-radius: var(--radius-sm);
+    background: var(--border-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .nav-item.is-active .icon { background: var(--primary-100); }
+
+  .nav-item .info { flex: 1; min-width: 0; }
+  .nav-item .name {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-1);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .nav-item.is-active .name { color: var(--primary); font-weight: 600; }
+  .nav-item .meta {
+    font-size: 11px;
+    color: var(--text-3);
+    margin-top: 1px;
+  }
+  .nav-item .badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    background: var(--border-light);
+    color: var(--text-3);
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+  .nav-item.is-active .badge {
+    background: var(--primary-100);
+    color: var(--primary);
+  }
+
+  .sidebar-add {
+    margin: 8px 14px 14px;
+    height: 38px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-3);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .sidebar-add:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-50);
+  }
+
+  /* ========== 右侧主区域 ========== */
+  .main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  /* 子项信息卡 */
+  .info-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+  }
+  .info-card .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .info-card .title {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .info-card .title h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-1);
+  }
+  .info-card .title .unit {
+    font-size: 12px;
+    color: var(--text-3);
+    background: var(--border-light);
+    padding: 3px 10px;
+    border-radius: 12px;
+  }
+  .info-card .actions { display: flex; gap: 8px; }
+
+  /* 维度 chips */
+  .dim-section {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-light);
+  }
+  .dim-section .label {
+    font-size: 12px;
+    color: var(--text-3);
+    padding-top: 6px;
+    flex-shrink: 0;
+    min-width: 60px;
+  }
+  .dim-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1;
+  }
+  .dim-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
+    background: var(--primary-50);
+    color: var(--primary);
+    border: 1px solid var(--primary-100);
+    border-radius: 14px;
+    font-weight: 500;
+  }
+  .dim-chip .remove {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 1;
+    color: var(--text-3);
+  }
+  .dim-chip .remove:hover { background: var(--primary-100); color: var(--primary); }
+
+  .dim-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
+    background: transparent;
+    color: var(--text-3);
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .dim-add:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-50); }
+
+  .dim-empty {
+    font-size: 12px;
+    color: var(--text-4);
+    padding: 6px 0;
+  }
+
+  /* 工具栏 */
+  .toolbar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+  }
+
+  .filter-select {
+    height: 32px;
+    padding: 0 28px 0 10px;
+    font-size: 12.5px;
+    color: var(--text-2);
+    background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23718096' stroke-width='2.5'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 8px center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    outline: none;
+    appearance: none;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    min-width: 110px;
+  }
+  .filter-select:hover { border-color: var(--text-4); }
+  .filter-select:focus { border-color: var(--primary); }
+
+  .search-input {
+    position: relative;
+    margin-left: auto;
+  }
+  .search-input input {
+    width: 200px;
+    height: 32px;
+    padding: 0 10px 0 30px;
+    font-size: 12.5px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    outline: none;
+  }
+  .search-input input:focus { border-color: var(--primary); }
+  .search-input svg {
+    position: absolute; left: 10px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-4);
+    pointer-events: none;
+  }
+
+  /* 标准表 */
+  .table-card {
+    flex: 1;
+    min-height: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .table-scroll {
+    flex: 1;
+    overflow: auto;
+    min-height: 0;
+  }
+
+  table.std-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  table.std-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    height: 42px;
+    padding: 0 16px;
+    text-align: left;
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--text-3);
+    background: #fafbfc;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  table.std-table thead th .dim-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  table.std-table thead th .dim-label::before {
+    content: '';
+    width: 4px; height: 4px;
+    background: var(--primary);
+    border-radius: 50%;
+  }
+
+  table.std-table tbody td {
+    height: 48px;
+    padding: 0 16px;
+    color: var(--text-2);
+    border-bottom: 1px solid var(--border-light);
+  }
+  table.std-table tbody tr:last-child td { border-bottom: none; }
+  table.std-table tbody tr:hover td { background: #fafbfc; }
+
+  table.std-table .dim-val {
+    color: var(--text-1);
+    font-weight: 500;
+  }
+
+  table.std-table .amount {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+  }
+  table.std-table .amount .unit {
+    font-size: 11px;
+    color: var(--text-3);
+    font-weight: 400;
+    margin-left: 4px;
+  }
+
+  table.std-table .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+  }
+  table.std-table .status::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  table.std-table .status.is-on { color: var(--success); }
+  table.std-table .status.is-off { color: var(--text-4); }
+
+  .ops { display: flex; gap: 12px; }
+  .link-btn {
+    border: none; background: none; padding: 0;
+    font-size: 12.5px;
+    color: var(--primary);
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .link-btn:hover { text-decoration: underline; }
+  .link-btn--danger { color: var(--danger); }
+
+  /* 空态 */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--text-3);
+    gap: 12px;
+    padding: 40px;
+  }
+  .empty-state .icon {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: var(--border-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+  }
+
+  /* 分页 */
+  .pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border-light);
+    font-size: 12px;
+    color: var(--text-3);
+    flex-shrink: 0;
+  }
+
+  /* ========== 弹窗 ========== */
+  .modal-mask {
+    position: fixed; inset: 0;
+    background: rgba(26, 32, 44, 0.4);
+    backdrop-filter: blur(2px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100;
+  }
+  .modal-mask.is-hidden { display: none; }
+  .modal {
+    width: 480px; max-height: 82vh;
+    background: #fff; border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px; padding: 0 24px;
+    border-bottom: 1px solid var(--border-light);
+    flex-shrink: 0;
+  }
+  .modal-head h3 { margin: 0; font-size: 16px; color: var(--text-1); font-weight: 600; }
+  .modal-close {
+    width: 32px; height: 32px;
+    border: none; background: transparent;
+    color: var(--text-4); cursor: pointer;
+    border-radius: var(--radius-sm);
+    font-size: 16px;
+  }
+  .modal-close:hover { background: var(--border-light); color: var(--text-1); }
+  .modal-body { padding: 24px; overflow-y: auto; flex: 1; }
+  .modal-foot {
+    display: flex; justify-content: flex-end; gap: 10px;
+    padding: 16px 24px; border-top: 1px solid var(--border-light);
+    flex-shrink: 0;
+  }
+
+  .form-row {
+    display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px;
+  }
+  .form-row:last-child { margin-bottom: 0; }
+  .form-row label {
+    font-size: 13px;
+    color: var(--text-2);
+    font-weight: 500;
+  }
+  .form-row label .req { color: var(--danger); margin-left: 3px; }
+  .form-row input, .form-row select {
+    height: 38px;
+    padding: 0 12px;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    outline: none;
+    background: #fff;
+    transition: all 0.15s;
+  }
+  .form-row input:focus, .form-row select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(44, 82, 130, 0.08);
+  }
+  .form-row .hint { font-size: 12px; color: var(--text-4); }
+
+  /* 维度勾选 */
+  .dim-pick-list {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .dim-pick-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-light);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .dim-pick-item:last-child { border-bottom: none; }
+  .dim-pick-item:hover { background: var(--border-light); }
+  .dim-pick-item .info { display: flex; flex-direction: column; gap: 3px; }
+  .dim-pick-item .nm {
+    font-size: 13.5px;
+    color: var(--text-1);
+    font-weight: 500;
+  }
+  .dim-pick-item .vals {
+    font-size: 12px;
+    color: var(--text-3);
+  }
+  .dim-pick-item input[type="checkbox"] {
+    width: 16px; height: 16px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; top: 24px; left: 50%;
+    transform: translateX(-50%);
+    padding: 10px 20px;
+    font-size: 13px;
+    color: #fff;
+    background: rgba(26, 32, 44, 0.92);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 200;
+  }
+  .toast.is-show { opacity: 1; transform: translateX(-50%) translateY(6px); }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e0; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #a0aec0; }
+  ::-webkit-scrollbar-track { background: transparent; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- 页头 -->
+  <header class="page-header">
+    <div>
+      <div class="breadcrumb">
+        首页<span class="sep">/</span>主数据管理<span class="sep">/</span>
+        <span class="current">费用标准</span>
+      </div>
+      <h1 class="page-title">费用标准</h1>
+      <p class="page-subtitle">为预算行项目维护费用明细子项及其标准</p>
+    </div>
+    <div class="header-right">
+      <div class="link-chip" id="chipLineItem">
+        <span class="lbl">关联预算行项目</span>
+        <b>差旅费</b>
+        <span class="code">EXP-TRAVEL</span>
+        <span style="color: var(--text-4); font-size: 11px;">▾</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- 左侧：子项导航 -->
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <h3>费用明细子项</h3>
+        <div class="hint" id="subCount"></div>
+      </div>
+
+      <div class="sidebar-search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
+        </svg>
+        <input type="text" id="subSearch" placeholder="搜索子项" />
+      </div>
+
+      <div class="nav-list" id="navList"></div>
+
+      <button class="sidebar-add" id="btnAddSub" type="button">+ 新增费用子项</button>
+    </aside>
+
+    <!-- 右侧主区域 -->
+    <main class="main">
+      <!-- 子项信息卡 -->
+      <div class="info-card">
+        <div class="top">
+          <div class="title">
+            <h2 id="infoTitle">住宿费</h2>
+            <span class="unit" id="infoUnit">元/晚</span>
+          </div>
+          <div class="actions">
+            <button class="btn btn--ghost" id="btnDimLib" type="button">管理维度库</button>
+          </div>
+        </div>
+
+        <div class="dim-section">
+          <span class="label">区分维度</span>
+          <div class="dim-chips" id="dimChips"></div>
+        </div>
+      </div>
+
+      <!-- 工具栏 -->
+      <div class="toolbar" id="toolbar"></div>
+
+      <!-- 标准表 -->
+      <div class="table-card">
+        <div class="table-scroll" id="tableWrap"></div>
+        <div class="pager" id="pager"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- 弹窗：新增子项 -->
+<div class="modal-mask is-hidden" id="modalAddSub">
+  <div class="modal" style="width: 420px;">
+    <div class="modal-head">
+      <h3>新增费用子项</h3>
+      <button class="modal-close" data-close="modalAddSub" type="button">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label>子项名称<span class="req">*</span></label>
+        <input id="fSubName" placeholder="如 通讯费、培训费" />
+      </div>
+      <div class="form-row">
+        <label>单位</label>
+        <select id="fSubUnit">
+          <option value="元/晚">元/晚</option>
+          <option value="元/天">元/天</option>
+          <option value="元/次">元/次</option>
+          <option value="元/月">元/月</option>
+          <option value="元/公里">元/公里</option>
+          <option value="元/小时">元/小时</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="modalAddSub" type="button">取消</button>
+      <button class="btn btn--primary" id="btnSubOk" type="button">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗：绑定维度 -->
+<div class="modal-mask is-hidden" id="modalBindDim">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>绑定维度 - <span id="bindDimSubName"></span></h3>
+      <button class="modal-close" data-close="modalBindDim" type="button">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin: 0 0 14px; font-size: 13px; color: var(--text-3); line-height: 1.6;">
+        勾选本费用子项需要区分的维度，可勾选多个。每勾选 1 个维度，标准表会增加 1 列。
+      </p>
+      <div class="dim-pick-list" id="dimPickList"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="modalBindDim" type="button">取消</button>
+      <button class="btn btn--primary" id="btnBindOk" type="button">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗：维度库 -->
+<div class="modal-mask is-hidden" id="modalDimLib">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>维度库</h3>
+      <button class="modal-close" data-close="modalDimLib" type="button">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="dimLibList"></div>
+      <div class="form-row" style="margin-top: 16px;">
+        <label>新增维度</label>
+        <div style="display: flex; gap: 8px;">
+          <input id="fDimName" placeholder="维度名称，如 性别、年龄" style="flex:1;" />
+          <button class="btn btn--primary" id="btnAddDim" type="button">添加</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="modalDimLib" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗：编辑标准 -->
+<div class="modal-mask is-hidden" id="modalEditStd">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="stdModalTitle">新增标准</h3>
+      <button class="modal-close" data-close="modalEditStd" type="button">✕</button>
+    </div>
+    <div class="modal-body" id="stdFormBody"></div>
+    <div class="modal-foot">
+      <button class="btn" data-close="modalEditStd" type="button">取消</button>
+      <button class="btn btn--primary" id="btnStdOk" type="button">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ===== 维度库 =====
+  const dimensionLib = [
+    { id: 'region', name: '地区', values: ['一线城市', '二线城市', '三线及以下'] },
+    { id: 'level', name: '职级', values: ['P5及以下', 'P6-P7', 'P8-P9', 'P10+'] },
+    { id: 'gender', name: '性别', values: ['男', '女'] }
+  ];
+
+  // ===== 费用子项 =====
+  // dims: 绑定的维度 id 数组（任意数量）
+  // standards: 数组，每条 { id, dims: {dimId: value}, amount, status }
+  const subItems = [
+    {
+      id: 'lodging', name: '住宿费', unit: '元/晚', icon: '🏨',
+      dims: ['region', 'level'],
+      standards: [
+        { id: 1, dims: { region: '一线城市', level: 'P5及以下' }, amount: 350, status: 'on' },
+        { id: 2, dims: { region: '一线城市', level: 'P6-P7' }, amount: 450, status: 'on' },
+        { id: 3, dims: { region: '一线城市', level: 'P8-P9' }, amount: 600, status: 'on' },
+        { id: 4, dims: { region: '一线城市', level: 'P10+' }, amount: 800, status: 'on' },
+        { id: 5, dims: { region: '二线城市', level: 'P5及以下' }, amount: 280, status: 'on' },
+        { id: 6, dims: { region: '二线城市', level: 'P6-P7' }, amount: 360, status: 'on' },
+        { id: 7, dims: { region: '二线城市', level: 'P8-P9' }, amount: 480, status: 'on' },
+        { id: 8, dims: { region: '二线城市', level: 'P10+' }, amount: 650, status: 'on' },
+        { id: 9, dims: { region: '三线及以下', level: 'P5及以下' }, amount: 200, status: 'on' },
+        { id: 10, dims: { region: '三线及以下', level: 'P6-P7' }, amount: 260, status: 'on' },
+        { id: 11, dims: { region: '三线及以下', level: 'P8-P9' }, amount: 350, status: 'on' },
+        { id: 12, dims: { region: '三线及以下', level: 'P10+' }, amount: 480, status: 'on' }
+      ]
+    },
+    {
+      id: 'traffic', name: '交通费', unit: '元/次', icon: '🚕',
+      dims: ['level'],
+      standards: [
+        { id: 21, dims: { level: 'P5及以下' }, amount: 80, status: 'on' },
+        { id: 22, dims: { level: 'P6-P7' }, amount: 150, status: 'on' },
+        { id: 23, dims: { level: 'P8-P9' }, amount: 300, status: 'on' },
+        { id: 24, dims: { level: 'P10+' }, amount: 500, status: 'on' }
+      ]
+    },
+    {
+      id: 'meal', name: '餐饮费', unit: '元/天', icon: '🍜',
+      dims: ['region'],
+      standards: [
+        { id: 31, dims: { region: '一线城市' }, amount: 120, status: 'on' },
+        { id: 32, dims: { region: '二线城市' }, amount: 90, status: 'on' },
+        { id: 33, dims: { region: '三线及以下' }, amount: 60, status: 'on' }
+      ]
+    },
+    {
+      id: 'laundry', name: '洗衣费', unit: '元/次', icon: '🧺',
+      dims: [],
+      standards: [
+        { id: 41, dims: {}, amount: 30, status: 'on' }
+      ]
+    }
+  ];
+
+  const state = {
+    activeSubId: 'lodging',
+    filters: {}, // dimId -> value（''表示全部）
+    search: '',
+    editingStdId: null,
+    nextStdId: 100
+  };
+
+  // ===== 工具 =====
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('is-show');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => t.classList.remove('is-show'), 1800);
+  }
+  function getSub(id) { return subItems.find(s => s.id === id); }
+  function getDim(id) { return dimensionLib.find(d => d.id === id); }
+  function openModal(id) { document.getElementById(id).classList.remove('is-hidden'); }
+  function closeModal(id) { document.getElementById(id).classList.add('is-hidden'); }
+
+  // ===== 渲染：左侧导航 =====
+  function renderNav() {
+    const kw = document.getElementById('subSearch').value.trim();
+    const box = document.getElementById('navList');
+    box.innerHTML = '';
+
+    subItems
+      .filter(s => !kw || s.name.includes(kw))
+      .forEach(s => {
+        const item = document.createElement('div');
+        item.className = 'nav-item' + (s.id === state.activeSubId ? ' is-active' : '');
+
+        const dimLabel = s.dims.length === 0
+          ? '无维度'
+          : s.dims.map(id => getDim(id)?.name || id).join(' + ');
+
+        item.innerHTML = `
+          <div class="icon">${s.icon}</div>
+          <div class="info">
+            <div class="name">${s.name}</div>
+            <div class="meta">${dimLabel}</div>
+          </div>
+          <span class="badge">${s.standards.length}</span>
+        `;
+
+        item.addEventListener('click', () => {
+          state.activeSubId = s.id;
+          state.filters = {};
+          state.search = '';
+          renderAll();
+        });
+
+        box.appendChild(item);
+      });
+
+    document.getElementById('subCount').textContent = `共 ${subItems.length} 个子项`;
+  }
+
+  // ===== 渲染：子项信息卡 =====
+  function renderInfo() {
+    const s = getSub(state.activeSubId);
+    if (!s) return;
+    document.getElementById('infoTitle').textContent = s.name;
+    document.getElementById('infoUnit').textContent = s.unit;
+
+    const chipsBox = document.getElementById('dimChips');
+    if (s.dims.length === 0) {
+      chipsBox.innerHTML = `
+        <span class="dim-empty">当前为通用标准，不区分任何维度</span>
+        <button class="dim-add" id="btnAddDimChip" type="button">+ 添加维度</button>
+      `;
+    } else {
+      chipsBox.innerHTML = s.dims.map(id => {
+        const d = getDim(id);
+        return `
+          <span class="dim-chip">
+            ${d?.name || id}
+            <span class="remove" data-dim-rm="${id}" title="移除此维度">×</span>
+          </span>
+        `;
+      }).join('') + `
+        <button class="dim-add" id="btnAddDimChip" type="button">+ 添加维度</button>
+      `;
+    }
+
+    document.getElementById('btnAddDimChip').addEventListener('click', () => {
+      document.getElementById('bindDimSubName').textContent = s.name;
+      renderDimPick(s);
+      openModal('modalBindDim');
+    });
+
+    chipsBox.querySelectorAll('[data-dim-rm]').forEach(el => {
+      el.addEventListener('click', () => {
+        const id = el.dataset.dimRm;
+        const idx = s.dims.indexOf(id);
+        if (idx >= 0) s.dims.splice(idx, 1);
+        // 移除维度后，合并标准（取每个组合的第一条）
+        const seen = new Set();
+        s.standards = s.standards.filter(st => {
+          const key = s.dims.map(d => st.dims[d] || '').join('|');
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+        showToast('已移除维度');
+        renderAll();
+      });
+    });
+  }
+
+  // ===== 渲染：工具栏 =====
+  function renderToolbar() {
+    const s = getSub(state.activeSubId);
+    const bar = document.getElementById('toolbar');
+    if (!s) { bar.innerHTML = ''; return; }
+
+    // 维度筛选
+    const filters = s.dims.map(id => {
+      const d = getDim(id);
+      const cur = state.filters[id] || '';
+      return `
+        <select class="filter-select" data-filter="${id}">
+          <option value="">${d.name}：全部</option>
+          ${d.values.map(v => `<option value="${v}" ${cur === v ? 'selected' : ''}>${d.name}：${v}</option>`).join('')}
+        </select>
+      `;
+    }).join('');
+
+    bar.innerHTML = `
+      ${filters}
+      <div class="search-input">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
+        </svg>
+        <input type="text" id="stdSearch" placeholder="搜索标准" value="${state.search}" />
+      </div>
+      <button class="btn btn--primary" id="btnAddStd" type="button">+ 新增标准</button>
+    `;
+
+    bar.querySelectorAll('[data-filter]').forEach(sel => {
+      sel.addEventListener('change', () => {
+        state.filters[sel.dataset.filter] = sel.value;
+        renderTable();
+      });
+    });
+
+    document.getElementById('stdSearch').addEventListener('input', (e) => {
+      state.search = e.target.value.trim();
+      renderTable();
+    });
+
+    document.getElementById('btnAddStd').addEventListener('click', () => {
+      openStdModal(null);
+    });
+  }
+
+  // ===== 渲染：标准表 =====
+  function renderTable() {
+    const s = getSub(state.activeSubId);
+    const wrap = document.getElementById('tableWrap');
+    const pager = document.getElementById('pager');
+    if (!s) { wrap.innerHTML = ''; pager.innerHTML = ''; return; }
+
+    // 过滤
+    let rows = s.standards.filter(st => {
+      // 维度筛选
+      for (const dimId of s.dims) {
+        const f = state.filters[dimId];
+        if (f && st.dims[dimId] !== f) return false;
+      }
+      // 搜索
+      if (state.search) {
+        const text = Object.values(st.dims).join(' ') + ' ' + st.amount;
+        if (!text.includes(state.search)) return false;
+      }
+      return true;
+    });
+
+    if (rows.length === 0) {
+      wrap.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">📋</div>
+          <div>${s.standards.length === 0 ? '暂无标准，点击「+ 新增标准」开始维护' : '没有匹配的标准'}</div>
+        </div>
+      `;
+      pager.innerHTML = '';
+      return;
+    }
+
+    // 表头：维度列 + 金额 + 状态 + 操作
+    const dimHeaders = s.dims.map(id => {
+      const d = getDim(id);
+      return `<th><span class="dim-label">${d?.name || id}</span></th>`;
+    }).join('');
+
+    wrap.innerHTML = `
+      <table class="std-table">
+        <thead>
+          <tr>
+            ${dimHeaders}
+            <th style="width: 130px;">标准金额</th>
+            <th style="width: 80px;">状态</th>
+            <th style="width: 120px; text-align: right;">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(st => `
+            <tr>
+              ${s.dims.map(id => `<td><span class="dim-val">${st.dims[id] || '-'}</span></td>`).join('')}
+              <td><span class="amount">${st.amount}<span class="unit">${s.unit}</span></span></td>
+              <td><span class="status ${st.status === 'on' ? 'is-on' : 'is-off'}">${st.status === 'on' ? '启用' : '停用'}</span></td>
+              <td style="text-align: right;">
+                <span class="ops" style="justify-content: flex-end;">
+                  <button class="link-btn" data-edit="${st.id}">编辑</button>
+                  <button class="link-btn ${st.status === 'on' ? 'link-btn--danger' : ''}" data-toggle="${st.id}">${st.status === 'on' ? '停用' : '启用'}</button>
+                </span>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+
+    pager.innerHTML = `<span>共 <b style="color: var(--text-2);">${rows.length}</b> 条标准${s.standards.length !== rows.length ? `（已过滤，总 ${s.standards.length} 条）` : ''}</span>`;
+
+    // 绑定操作
+    wrap.querySelectorAll('[data-edit]').forEach(b => {
+      b.addEventListener('click', () => openStdModal(parseInt(b.dataset.edit)));
+    });
+    wrap.querySelectorAll('[data-toggle]').forEach(b => {
+      b.addEventListener('click', () => {
+        const st = s.standards.find(x => x.id === parseInt(b.dataset.toggle));
+        st.status = st.status === 'on' ? 'off' : 'on';
+        showToast(st.status === 'on' ? '已启用' : '已停用');
+        renderTable();
+        renderNav();
+      });
+    });
+  }
+
+  // ===== 弹窗：编辑标准 =====
+  function openStdModal(stdId) {
+    const s = getSub(state.activeSubId);
+    state.editingStdId = stdId;
+    document.getElementById('stdModalTitle').textContent = stdId ? '编辑标准' : '新增标准';
+
+    const st = stdId ? s.standards.find(x => x.id === stdId) : null;
+
+    // 动态生成表单：每个维度一个下拉 + 金额
+    const dimFields = s.dims.map(id => {
+      const d = getDim(id);
+      const cur = st?.dims[id] || d.values[0];
+      return `
+        <div class="form-row">
+          <label>${d.name}<span class="req">*</span></label>
+          <select id="std-dim-${id}">
+            ${d.values.map(v => `<option value="${v}" ${cur === v ? 'selected' : ''}>${v}</option>`).join('')}
+          </select>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('stdFormBody').innerHTML = `
+      ${dimFields || '<p style="margin: 0 0 14px; font-size: 13px; color: var(--text-3);">当前子项无维度，仅需维护通用标准金额。</p>'}
+      <div class="form-row">
+        <label>标准金额（${s.unit}）<span class="req">*</span></label>
+        <input id="std-amount" type="number" min="0" step="0.01" value="${st?.amount ?? ''}" placeholder="0.00" />
+      </div>
+    `;
+
+    openModal('modalEditStd');
+  }
+
+  // ===== 弹窗：绑定维度 =====
+  function renderDimPick(s) {
+    const box = document.getElementById('dimPickList');
+    box.innerHTML = dimensionLib.map(d => `
+      <label class="dim-pick-item">
+        <div class="info">
+          <span class="nm">${d.name}</span>
+          <span class="vals">${d.values.join(' / ') || '（暂无值）'}</span>
+        </div>
+        <input type="checkbox" value="${d.id}" ${s.dims.includes(d.id) ? 'checked' : ''} />
+      </label>
+    `).join('');
+  }
+
+  // ===== 弹窗：维度库 =====
+  function renderDimLib() {
+    const box = document.getElementById('dimLibList');
+    box.innerHTML = dimensionLib.map(d => `
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border:1px solid var(--border); border-radius:var(--radius-sm); margin-bottom:8px;">
+        <div>
+          <div style="font-size:13.5px; color:var(--text-1); font-weight:600;">${d.name}</div>
+          <div style="font-size:12px; color:var(--text-3); margin-top:3px;">${d.values.join(' / ') || '<span style="color:var(--text-4);">（暂无值）</span>'}</div>
+        </div>
+        <button class="link-btn" data-dim-edit="${d.id}">编辑值</button>
+      </div>
+    `).join('');
+
+    box.querySelectorAll('[data-dim-edit]').forEach(b => {
+      b.addEventListener('click', () => {
+        const d = getDim(b.dataset.dimEdit);
+        const v = prompt(`编辑「${d.name}」的取值（用 / 分隔）：`, d.values.join(' / '));
+        if (v == null) return;
+        d.values = v.split('/').map(x => x.trim()).filter(Boolean);
+        renderDimLib();
+        showToast('已更新维度值');
+      });
+    });
+  }
+
+  // ===== 事件绑定 =====
+  function bindEvents() {
+    // 通用关闭
+    document.querySelectorAll('[data-close]').forEach(el => {
+      el.addEventListener('click', () => closeModal(el.dataset.close));
+    });
+    document.querySelectorAll('.modal-mask').forEach(m => {
+      m.addEventListener('click', e => {
+        if (e.target === m) m.classList.add('is-hidden');
+      });
+    });
+
+    // 搜索
+    document.getElementById('subSearch').addEventListener('input', renderNav);
+
+    // 新增子项
+    document.getElementById('btnAddSub').addEventListener('click', () => {
+      document.getElementById('fSubName').value = '';
+      document.getElementById('fSubUnit').value = '元/天';
+      openModal('modalAddSub');
+    });
+
+    document.getElementById('btnSubOk').addEventListener('click', () => {
+      const name = document.getElementById('fSubName').value.trim();
+      if (!name) { showToast('请输入子项名称'); return; }
+      const unit = document.getElementById('fSubUnit').value;
+      const icons = ['📞', '📚', '💼', '🎫', '🏥', '🎁', '📦', '🔧'];
+      const id = 's' + Date.now();
+      subItems.push({
+        id, name, unit,
+        icon: icons[Math.floor(Math.random() * icons.length)],
+        dims: [],
+        standards: []
+      });
+      state.activeSubId = id;
+      state.filters = {};
+      state.search = '';
+      closeModal('modalAddSub');
+      showToast(`已新增「${name}」`);
+      renderAll();
+    });
+
+    // 绑定维度
+    document.getElementById('btnBindOk').addEventListener('click', () => {
+      const s = getSub(state.activeSubId);
+      const ids = [...document.querySelectorAll('#dimPickList input:checked')].map(i => i.value);
+      const oldDims = [...s.dims];
+      s.dims = ids;
+
+      // 如果新增了维度，需要为每个新标准组合生成记录（保留旧数据，新增留空）
+      const addedDims = ids.filter(id => !oldDims.includes(id));
+      if (addedDims.length > 0 && s.standards.length > 0) {
+        // 复制现有标准，为新维度展开
+        const newStandards = [];
+        s.standards.forEach(st => {
+          // 生成笛卡尔积
+          let combos = [{}];
+          addedDims.forEach(dimId => {
+            const d = getDim(dimId);
+            const next = [];
+            combos.forEach(c => {
+              d.values.forEach(v => {
+                next.push({ ...c, [dimId]: v });
+              });
+            });
+            combos = next;
+          });
+          combos.forEach((c, i) => {
+            newStandards.push({
+              id: state.nextStdId++,
+              dims: { ...st.dims, ...c },
+              amount: i === 0 ? st.amount : 0,
+              status: 'on'
+            });
+          });
+        });
+        s.standards = newStandards;
+      }
+
+      closeModal('modalBindDim');
+      showToast(`已绑定 ${ids.length} 个维度`);
+      renderAll();
+    });
+
+    // 维度库
+    document.getElementById('btnDimLib').addEventListener('click', () => {
+      renderDimLib();
+      openModal('modalDimLib');
+    });
+    document.getElementById('btnAddDim').addEventListener('click', () => {
+      const name = document.getElementById('fDimName').value.trim();
+      if (!name) { showToast('请输入维度名称'); return; }
+      dimensionLib.push({ id: 'd' + Date.now(), name, values: [] });
+      document.getElementById('fDimName').value = '';
+      renderDimLib();
+      showToast(`已新增维度「${name}」`);
+    });
+
+    // 保存标准
+    document.getElementById('btnStdOk').addEventListener('click', () => {
+      const s = getSub(state.activeSubId);
+      const amount = parseFloat(document.getElementById('std-amount').value);
+      if (isNaN(amount) || amount < 0) { showToast('请输入有效金额'); return; }
+
+      const dims = {};
+      s.dims.forEach(id => {
+        dims[id] = document.getElementById(`std-dim-${id}`).value;
+      });
+
+      if (state.editingStdId) {
+        const st = s.standards.find(x => x.id === state.editingStdId);
+        st.dims = dims;
+        st.amount = amount;
+        showToast('已保存');
+      } else {
+        // 检查重复
+        const dup = s.standards.find(st =>
+          s.dims.every(id => st.dims[id] === dims[id])
+        );
+        if (dup) {
+          showToast('该维度组合已存在标准，请直接编辑');
+          return;
+        }
+        s.standards.push({
+          id: state.nextStdId++,
+          dims, amount, status: 'on'
+        });
+        showToast('已新增标准');
+      }
+
+      closeModal('modalEditStd');
+      renderAll();
+    });
+
+    // ESC
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-mask').forEach(m => m.classList.add('is-hidden'));
+      }
+    });
+  }
+
+  // ===== 统一渲染 =====
+  function renderAll() {
+    renderNav();
+    renderInfo();
+    renderToolbar();
+    renderTable();
+  }
+
+  // ===== 初始化 =====
+  bindEvents();
+  renderAll();
+</script>
+</body>
+</html>

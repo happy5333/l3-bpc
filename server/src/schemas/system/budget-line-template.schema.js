@@ -17,6 +17,7 @@ export const budgetLineTemplateCreateSchema = z.object({
   subjectCode: z.string().trim().max(50).optional().or(z.literal('')),
   description: z.string().trim().max(500).optional(),
   sortOrder: z.coerce.number().int().min(-32768).max(32767).optional(),
+  enableSub: z.coerce.boolean().optional(),
 });
 
 export const budgetLineTemplateUpdateSchema = z.object({
@@ -24,6 +25,7 @@ export const budgetLineTemplateUpdateSchema = z.object({
   subjectCode: z.string().trim().max(50).optional().or(z.literal('')).nullable(),
   description: z.string().trim().max(500).optional().nullable(),
   sortOrder: z.coerce.number().int().min(-32768).max(32767).optional(),
+  enableSub: z.coerce.boolean().optional(),
 });
 
 export const budgetLineTemplateStatusSchema = z.object({

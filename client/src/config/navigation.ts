@@ -49,6 +49,20 @@ export const NAV_ITEMS: NavItem[] = [
         path: '/master/line-templates',
         permission: 'lineTemplate:read',
       },
+      {
+        key: 'master-sub-items',
+        titleKey: 'master.nav.subItems',
+        icon: 'settings',
+        path: '/master/sub-items',
+        permission: 'subItem:read',
+      },
+      {
+        key: 'master-dimensions',
+        titleKey: 'master.nav.dimensions',
+        icon: 'settings',
+        path: '/master/dimensions',
+        permission: 'dimension:read',
+      },
     ],
   },
   {

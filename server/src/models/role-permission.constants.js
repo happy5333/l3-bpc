@@ -39,6 +39,8 @@ export const AUDIT_MODULE = {
   CYCLE: 'system.cycle',
   PARAM: 'system.param',
   LINE_TEMPLATE: 'master.line-template',
+  SUB_ITEM: 'master.sub-item',
+  DIMENSION: 'master.dimension',
 };
 
 export const AUDIT_RESULT = {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import MenuNavigator from './MenuNavigator.vue';
@@ -35,8 +35,7 @@ const emit = defineEmits<{ (e: 'close'): void; (e: 'saved'): void }>();
 const { t } = useI18n();
 
 const loading = ref(true);
-const loadError = ref(false);
-const saving = ref(false);
+const loadError = ref(false);const saving = ref(false);
 
 const config = ref<RolePermissionConfig | null>(null);
 const catalog = ref<CatalogModule[]>([]);
@@ -209,6 +208,18 @@ function serialize(): string {
 const baseline = ref('');
 
 const dirty = computed(() => baseline.value !== '' && serialize() !== baseline.value);
+
+// 同步到全局未保存追踪：退出登录 / 关闭页签时按 tabKey 弹确认
+import { useUnsavedStore } from '@/stores/unsaved';
+import { useAppTabsStore } from '@/stores/app-tabs';
+const unsavedStore = useUnsavedStore();
+const appTabs = useAppTabsStore();
+watch(dirty, (val) => {
+  const key = appTabs.activeKey;
+  if (!key) return;
+  if (val) unsavedStore.markDirty(key);
+  else unsavedStore.clearDirty(key);
+});
 
 function resetDraft() {
   if (config.value) {

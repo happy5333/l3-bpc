@@ -14,6 +14,8 @@ import * as systemParamRepository from './repositories/system-param.repository.j
 import * as tenantRepository from './repositories/tenant.repository.js';
 import * as passwordResetTokenRepository from './repositories/password-reset-token.repository.js';
 import * as budgetLineTemplateRepository from './repositories/budget-line-template.repository.js';
+import * as budgetSubItemRepository from './repositories/budget-sub-item.repository.js';
+import * as budgetDimensionRepository from './repositories/budget-dimension.repository.js';
 import { withTransaction } from './db/pool.js';
 import { hashPassword, verifyPassword } from './utils/password.js';
 import {
@@ -32,6 +34,7 @@ import { createConfigService } from './services/config.service.js';
 import { createEntitlementService } from './services/entitlement.service.js';
 import { createLifecycleEventService } from './services/lifecycle-event.service.js';
 import { createPermissionService } from './services/permission.service.js';
+import { createFieldPermissionService } from './services/field-permission.service.js';
 import { createProfileService } from './services/profile.service.js';
 import { createPasswordResetService } from './services/password-reset.service.js';
 import { createSystemUserService } from './services/system/user.service.js';
@@ -39,12 +42,15 @@ import { createSystemRoleService } from './services/system/role.service.js';
 import { createSystemOrganizationService } from './services/system/organization.service.js';
 import { createBudgetCycleService } from './services/system/budget-cycle.service.js';
 import { createBudgetLineTemplateService } from './services/system/budget-line-template.service.js';
+import { createBudgetSubItemService } from './services/system/budget-sub-item.service.js';
+import { createBudgetDimensionService } from './services/system/budget-dimension.service.js';
 import { createPermissionCatalogService } from './services/system/permission-catalog.service.js';
 import { createBusinessDimensionService } from './services/system/business-dimension.service.js';
 import { createRolePermissionConfigService } from './services/system/role-permission-config.service.js';
 import { createAuthenticate } from './middlewares/authenticate.js';
 import { createTenantContext } from './middlewares/tenant-context.js';
 import { createRequirePermission } from './middlewares/require-permission.js';
+import { createRequireFieldEdit } from './middlewares/require-field-edit.js';
 
 const signAccessToken = createTokenSigner({
   secret: env.JWT_SECRET,
@@ -103,11 +109,18 @@ export const permissionService = createPermissionService({
   permissionCatalogRepository,
 });
 
+export const fieldPermissionService = createFieldPermissionService({
+  roleRepository,
+  roleFieldPermissionRepository,
+  permissionCatalogRepository,
+});
+
 export const profileService = createProfileService({
   userRepository,
   roleRepository,
   permissionCatalogRepository,
   permissionService,
+  roleFieldPermissionRepository,
 });
 
 export const systemUserService = createSystemUserService({
@@ -151,9 +164,28 @@ export const budgetCycleService = createBudgetCycleService({
 
 export const budgetLineTemplateService = createBudgetLineTemplateService({
   budgetLineTemplateRepository,
+  budgetSubItemRepository,
   tenantRepository,
   withTransaction,
   auditService,
+  fieldPermissionService,
+});
+
+export const budgetSubItemService = createBudgetSubItemService({
+  budgetSubItemRepository,
+  budgetLineTemplateRepository,
+  tenantRepository,
+  withTransaction,
+  auditService,
+  fieldPermissionService,
+});
+
+export const budgetDimensionService = createBudgetDimensionService({
+  budgetDimensionRepository,
+  tenantRepository,
+  withTransaction,
+  auditService,
+  fieldPermissionService,
 });
 
 export const permissionCatalogService = createPermissionCatalogService({ permissionCatalogRepository });
@@ -178,6 +210,7 @@ export const authenticate = createAuthenticate({
 });
 export const tenantContext = createTenantContext({ userRepository });
 export const requirePermission = createRequirePermission({ permissionService });
+export const requireFieldEdit = createRequireFieldEdit({ fieldPermissionService });
 
 export const repositories = {
   userRepository,
@@ -196,4 +229,6 @@ export const repositories = {
   tenantRepository,
   passwordResetTokenRepository,
   budgetLineTemplateRepository,
+  budgetSubItemRepository,
+  budgetDimensionRepository,
 };

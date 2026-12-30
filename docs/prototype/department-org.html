@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>部门组织 - 页面原型</title>
+<style>
+  :root {
+    --primary: #1f3a5f;
+    --primary-light: #2e5282;
+    --primary-soft: #eaf0f8;
+    --danger: #f56c6c;
+    --success: #67c23a;
+    --warning: #e6a23c;
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --text-primary: #303133;
+    --text-regular: #606266;
+    --text-secondary: #909399;
+    --text-placeholder: #c0c4cc;
+    --border: #ebeef5;
+    --border-light: #f2f6fc;
+    --radius: 8px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text-regular);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ========== 页面骨架 ========== */
+  .page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 16px 20px 20px;
+    gap: 14px;
+    overflow: hidden;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .breadcrumb {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+  .breadcrumb .sep { color: var(--text-placeholder); margin: 0 6px; }
+  .breadcrumb .current { color: var(--text-regular); }
+
+  .page-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--primary);
+    letter-spacing: 0.2px;
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    padding: 0 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+  }
+  .meta-chip b { color: var(--primary); font-weight: 600; }
+
+  /* ========== 主体两栏 ========== */
+  .layout {
+    flex: 1;
+    display: flex;
+    gap: 14px;
+    min-height: 0;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .panel-left {
+    width: 292px;
+    flex-shrink: 0;
+  }
+
+  .panel-right {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* 面板头 */
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 46px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .panel-head h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .panel-head h2 .dot {
+    width: 3px;
+    height: 13px;
+    border-radius: 2px;
+    background: var(--primary);
+  }
+  .panel-head .sub {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+
+  .icon-btn {
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .icon-btn:hover {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: #d9e3f0;
+  }
+
+  /* ========== 左侧树 ========== */
+  .tree-search {
+    position: relative;
+    padding: 12px 12px 8px;
+    flex-shrink: 0;
+  }
+  .tree-search input {
+    width: 100%;
+    height: 32px;
+    padding: 0 10px 0 30px;
+    font-size: 13px;
+    color: var(--text-regular);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .tree-search input:focus { border-color: var(--primary-light); }
+  .tree-search input::placeholder { color: var(--text-placeholder); }
+  .tree-search svg {
+    position: absolute;
+    left: 21px;
+    top: 50%;
+    transform: translateY(-40%);
+    color: var(--text-placeholder);
+    pointer-events: none;
+  }
+
+  .tree-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px 8px;
+    flex-shrink: 0;
+  }
+  .tree-toolbar span { font-size: 12px; color: var(--text-secondary); }
+  .tree-toolbar button {
+    border: none;
+    background: none;
+    padding: 0;
+    font-size: 12px;
+    color: var(--primary-light);
+    cursor: pointer;
+  }
+  .tree-toolbar button:hover { text-decoration: underline; }
+
+  .tree {
+    flex: 1;
+    overflow-y: auto;
+    padding: 2px 8px 12px;
+  }
+
+  .tree-node {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding-right: 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.12s;
+  }
+  .tree-node:hover { background: var(--border-light); }
+
+  .tree-node.is-active {
+    background: var(--primary-soft);
+    box-shadow: inset 2px 0 0 var(--primary);
+  }
+  .tree-node.is-active .node-name { color: var(--primary); font-weight: 600; }
+  .tree-node.is-active .node-count { color: var(--primary-light); }
+
+  .caret {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-placeholder);
+    transition: transform 0.18s;
+  }
+  .caret.is-open { transform: rotate(90deg); }
+  .caret.is-empty { visibility: hidden; }
+
+  .node-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tree-node.is-active .node-icon { color: var(--primary); }
+
+  .node-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    color: var(--text-regular);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .node-count {
+    font-size: 11px;
+    color: var(--text-secondary);
+    background: var(--border-light);
+    border-radius: 9px;
+    padding: 1px 7px;
+    flex-shrink: 0;
+  }
+
+  .tree-node.is-active .node-count { background: #dbe6f5; }
+
+  /* ========== 右侧工具栏 ========== */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+
+  .search-box {
+    position: relative;
+  }
+  .search-box input {
+    width: 200px;
+    height: 34px;
+    padding: 0 10px 0 30px;
+    font-size: 13px;
+    color: var(--text-regular);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-box input:focus { border-color: var(--primary-light); }
+  .search-box input::placeholder { color: var(--text-placeholder); }
+  .search-box svg {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-placeholder);
+    pointer-events: none;
+  }
+
+  select.sys-select {
+    height: 34px;
+    padding: 0 28px 0 10px;
+    font-size: 13px;
+    color: var(--text-regular);
+    background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23909399' stroke-width='2.5'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 9px center;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    outline: none;
+    appearance: none;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  select.sys-select:hover { border-color: #d5dbe6; }
+  select.sys-select:focus { border-color: var(--primary-light); }
+
+  .btn {
+    height: 34px;
+    padding: 0 16px;
+    font-size: 13px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text-regular);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--primary-light); color: var(--primary); }
+
+  .btn--primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .btn--primary:hover {
+    background: var(--primary-light);
+    border-color: var(--primary-light);
+    color: #fff;
+  }
+
+  .toolbar-spacer { flex: 1; }
+
+  /* ========== 表格 ========== */
+  .table-scroll {
+    flex: 1;
+    overflow: auto;
+    min-height: 0;
+  }
+
+  table.sys-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  table.sys-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    height: 40px;
+    padding: 0 12px;
+    text-align: left;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: #fafbfd;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  table.sys-table tbody td {
+    height: 46px;
+    padding: 0 12px;
+    color: var(--text-regular);
+    border-bottom: 1px solid var(--border-light);
+    white-space: nowrap;
+  }
+
+  table.sys-table tbody tr:hover td { background: #fafbfd; }
+
+  table.sys-table tbody tr.is-selected td { background: var(--primary-soft); }
+
+  .cell-code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 12.5px;
+    color: var(--text-primary);
+  }
+
+  .cell-name {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  .is-muted { color: var(--text-secondary); }
+
+  .col-center { text-align: center; }
+  .col-right { text-align: right; }
+
+  .num-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: center;
+  }
+  .num-bar .track {
+    width: 44px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .num-bar .fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--primary-light);
+  }
+  .num-bar.is-full .fill { background: var(--success); }
+  .num-bar.is-over .fill { background: var(--warning); }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 8px;
+    font-size: 12px;
+    border-radius: 11px;
+    line-height: 1;
+  }
+  .tag--success { color: #3f8f22; background: #f0f9eb; border: 1px solid #e1f3d8; }
+  .tag--info { color: var(--text-secondary); background: #f4f4f5; border: 1px solid #e9e9eb; }
+  .tag--warning { color: #b88230; background: #fdf6ec; border: 1px solid #faecd8; }
+
+  .ops {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+  }
+  .link-btn {
+    border: none;
+    background: none;
+    padding: 0;
+    font-size: 13px;
+    color: var(--primary-light);
+    cursor: pointer;
+  }
+  .link-btn:hover { color: var(--primary); text-decoration: underline; }
+  .link-btn--danger { color: var(--danger); }
+  .link-btn--danger:hover { color: #e04b4b; }
+
+  /* ========== 分页 ========== */
+  .pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    padding: 0 14px;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .pager-right { display: flex; align-items: center; gap: 8px; }
+
+  .page-btn {
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--text-regular);
+    cursor: pointer;
+  }
+  .page-btn:hover { border-color: var(--primary-light); color: var(--primary); }
+  .page-btn.is-current {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  /* ========== 滚动条 ========== */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb {
+    background: #d6dbe4;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: #c2c9d6; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  /* ========== Toast ========== */
+  .toast {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 18px;
+    font-size: 13px;
+    color: #fff;
+    background: rgba(31, 58, 95, 0.92);
+    border-radius: 5px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s, transform 0.18s;
+    z-index: 200;
+  }
+  .toast.is-show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(6px);
+  }
+
+  /* ========== 弹窗 ========== */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(31, 58, 95, 0.32);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+  .modal-mask.is-hidden { display: none; }
+
+  .modal {
+    width: 480px;
+    max-height: 80vh;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 50px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .modal-head h3 {
+    margin: 0;
+    font-size: 15px;
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+  .modal-close {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    color: var(--text-placeholder);
+    cursor: pointer;
+    border-radius: 5px;
+  }
+  .modal-close:hover { background: var(--border-light); color: var(--text-regular); }
+
+  .modal-body {
+    padding: 18px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .form-row label {
+    font-size: 13px;
+    color: var(--text-regular);
+  }
+  .form-row label .req { color: var(--danger); margin-left: 3px; }
+  .form-row input,
+  .form-row select {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 13px;
+    color: var(--text-regular);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    outline: none;
+    transition: border-color 0.15s;
+    background: #fff;
+  }
+  .form-row input:focus,
+  .form-row select:focus { border-color: var(--primary-light); }
+  .form-row .hint {
+    font-size: 12px;
+    color: var(--text-placeholder);
+  }
+
+  /* 操作按钮默认光标 */
+  .link-btn, .icon-btn, .tree-node, .btn, .page-btn { user-select: none; }
+</style>
+</head>
+<body>
+<div class="page">
+  <!-- 页头 -->
+  <header class="page-header">
+    <div>
+      <div class="breadcrumb">
+        首页<span class="sep">/</span>系统管理<span class="sep">/</span>
+        <span class="current">部门组织</span>
+      </div>
+      <h1 class="page-title">部门组织</h1>
+    </div>
+    <div class="header-meta">
+      <span class="meta-chip">部门总数 <b>18</b></span>
+      <span class="meta-chip">编制人数 <b>128</b></span>
+      <span class="meta-chip">在职人数 <b>116</b></span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- 左：组织树 -->
+    <section class="panel panel-left">
+      <div class="panel-head">
+        <h2><i class="dot"></i>组织架构</h2>
+        <button class="icon-btn" title="展开全部">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M3 6h18M3 12h18M3 18h18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="tree-search">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
+        </svg>
+        <input type="text" placeholder="搜索部门名称" />
+      </div>
+
+      <div class="tree-toolbar">
+        <span>共 18 个部门</span>
+        <button type="button">全部展开</button>
+      </div>
+
+      <div class="tree" id="tree"></div>
+    </section>
+
+    <!-- 右：部门列表 -->
+    <section class="panel panel-right">
+      <div class="panel-head">
+        <h2><i class="dot"></i>直属下级部门<span class="sub" id="scopeLabel">财务中心</span></h2>
+        <button class="icon-btn" title="刷新">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M21 12a9 9 0 1 1-2.6-6.4" />
+            <path d="M21 3v6h-6" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 工具栏 -->
+      <div class="toolbar">
+        <div class="search-box">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+          <input type="text" placeholder="输入部门编码或名称" />
+        </div>
+
+        <select class="sys-select">
+          <option>全部状态</option>
+          <option>启用</option>
+          <option>停用</option>
+        </select>
+
+        <select class="sys-select">
+          <option>全部层级</option>
+          <option>1 级</option>
+          <option>2 级</option>
+          <option>3 级</option>
+        </select>
+
+        <button class="btn btn--primary">查询</button>
+        <button class="btn" id="btnReset" type="button">重置</button>
+
+        <div class="toolbar-spacer"></div>
+
+        <button class="btn btn--primary" id="btnAddDept" type="button">+ 新增部门</button>
+      </div>
+
+      <!-- 表格 -->
+      <div class="table-scroll">
+        <table class="sys-table">
+          <thead>
+            <tr>
+              <th style="width: 38px;" class="col-center">
+                <input type="checkbox" />
+              </th>
+              <th style="width: 118px;">部门编码</th>
+              <th style="width: 168px;">部门名称</th>
+              <th style="width: 130px;">上级部门</th>
+              <th style="width: 92px;">负责人</th>
+              <th style="width: 118px;" class="col-center">编制 / 在职</th>
+              <th style="width: 70px;" class="col-center">排序</th>
+              <th style="width: 82px;" class="col-center">状态</th>
+              <th style="width: 150px;" class="col-right">操作</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- 分页 -->
+      <div class="pager">
+        <span>共 <b style="color: var(--text-regular);">3</b> 条 · 第 1 页 / 1</span>
+        <div class="pager-right">
+          <select class="sys-select" style="height: 28px; font-size: 12px;">
+            <option>20 条/页</option>
+            <option>50 条/页</option>
+            <option>100 条/页</option>
+          </select>
+          <button class="page-btn" disabled style="opacity: .5; cursor: not-allowed;">上一页</button>
+          <button class="page-btn is-current">1</button>
+          <button class="page-btn" disabled style="opacity: .5; cursor: not-allowed;">下一页</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+  <!-- 弹窗 -->
+  <div class="modal-mask is-hidden" id="modalMask">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">新增部门</h3>
+        <button class="modal-close" id="modalClose" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <label>上级部门<span class="req">*</span></label>
+          <select id="fParent"></select>
+        </div>
+        <div class="form-row">
+          <label>部门编码<span class="req">*</span></label>
+          <input id="fCode" placeholder="如 ORG-060" />
+          <span class="hint">创建后不可修改</span>
+        </div>
+        <div class="form-row">
+          <label>部门名称<span class="req">*</span></label>
+          <input id="fName" placeholder="如 法务部" />
+        </div>
+        <div class="form-row">
+          <label>负责人</label>
+          <input id="fLeader" placeholder="如 王立" />
+        </div>
+        <div class="form-row">
+          <label>编制人数</label>
+          <input id="fPlan" type="number" min="0" value="0" />
+        </div>
+        <div class="form-row">
+          <label>在职人数</label>
+          <input id="fActual" type="number" min="0" value="0" />
+        </div>
+        <div class="form-row">
+          <label>状态</label>
+          <select id="fStatus">
+            <option value="enabled">启用</option>
+            <option value="disabled">停用</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="modalCancel" type="button">取消</button>
+        <button class="btn btn--primary" id="modalConfirm" type="button">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 确认弹窗 -->
+  <div class="modal-mask is-hidden" id="confirmMask">
+    <div class="modal" style="width: 360px;">
+      <div class="modal-head">
+        <h3 id="confirmTitle">确认操作</h3>
+        <button class="modal-close" id="confirmClose" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmText" style="margin: 4px 0 0; font-size: 14px; color: var(--text-regular);"></p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="confirmCancel" type="button">取消</button>
+        <button class="btn btn--primary" id="confirmOk" type="button">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  // ===== 组织树数据（内存原型） =====
+  const orgTree = [
+    {
+      id: 'HQ', code: 'ORG-001', name: '集团总部', headcount: 128, leader: '陈国栋',
+      children: [
+        {
+          id: 'FIN', code: 'ORG-010', name: '财务中心', headcount: 24, leader: '李慧敏',
+          children: [
+            { id: 'FIN-01', code: 'ORG-011', name: '财务核算部', headcount: 9, leader: '王雪' },
+            { id: 'FIN-02', code: 'ORG-012', name: '资金管理部', headcount: 7, leader: '赵鹏' },
+            { id: 'FIN-03', code: 'ORG-013', name: '预算管理部', headcount: 8, leader: '周敏' }
+          ]
+        },
+        {
+          id: 'HR', code: 'ORG-020', name: '人力资源中心', headcount: 18, leader: '孙晓婷',
+          children: [
+            { id: 'HR-01', code: 'ORG-021', name: '招聘与配置部', headcount: 6, leader: '吴凡' },
+            { id: 'HR-02', code: 'ORG-022', name: '薪酬绩效部', headcount: 7, leader: '郑雅' },
+            { id: 'HR-03', code: 'ORG-023', name: '员工关系部', headcount: 5, leader: '刘畅' }
+          ]
+        },
+        {
+          id: 'IT', code: 'ORG-030', name: '信息技术中心', headcount: 32, leader: '马文涛',
+          children: [
+            { id: 'IT-01', code: 'ORG-031', name: '应用研发部', headcount: 14, leader: '黄磊' },
+            { id: 'IT-02', code: 'ORG-032', name: '基础架构部', headcount: 10, leader: '徐亮' },
+            { id: 'IT-03', code: 'ORG-033', name: '信息安全部', headcount: 8, leader: '何静' }
+          ]
+        },
+        {
+          id: 'MKT', code: 'ORG-040', name: '市场营销中心', headcount: 26, leader: '林志远',
+          children: [
+            { id: 'MKT-01', code: 'ORG-041', name: '品牌推广部', headcount: 9, leader: '曹颖' },
+            { id: 'MKT-02', code: 'ORG-042', name: '渠道运营部', headcount: 11, leader: '陈立' },
+            { id: 'MKT-03', code: 'ORG-043', name: '客户服务部', headcount: 6, leader: '谢楠' }
+          ]
+        },
+        {
+          id: 'EAST', code: 'ORG-050', name: '华东区域公司', headcount: 28, leader: '高翔',
+          children: [
+            { id: 'EAST-SH', code: 'ORG-051', name: '上海分公司', headcount: 16, leader: '钱程' },
+            { id: 'EAST-HZ', code: 'ORG-052', name: '杭州分公司', headcount: 12, leader: '沈蕾' }
+          ]
+        }
+      ]
+    }
+  ];
+
+  // ===== 状态（与 tree 节点 id 一一对应） =====
+  const deptMap = {}; // id -> { code, name, leader, plan, actual, status, sort, parentId }
+  function flattenTree(nodes, parentId, parentName) {
+    nodes.forEach((n, i) => {
+      deptMap[n.id] = {
+        code: n.code,
+        name: n.name,
+        leader: n.leader,
+        plan: n.headcount,
+        actual: n.headcount,
+        status: 'enabled',
+        sort: (i + 1) * 10,
+        parentId: parentId || null,
+        parentName: parentName || ''
+      };
+      if (n.children) flattenTree(n.children, n.id, n.name);
+    });
+  }
+  flattenTree(orgTree, null, '');
+
+  const state = {
+    activeId: 'HQ',
+    expanded: new Set(), // 已展开节点 id
+    modalMode: 'create', // create / edit
+    editingId: null,
+    pendingAction: null
+  };
+
+  // 初始化：只展开根节点（集团总部），其余默认收起，每个箭头独立控制
+  state.expanded.add('HQ');
+
+  const caretSvg = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;
+  const folderSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>`;
+  const buildingSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17"/><path d="M16 9h3a1 1 0 0 1 1 1v11"/><path d="M3 21h18"/><path d="M8 7h4M8 11h4M8 15h4"/></svg>`;
+
+  // ===== 工具 =====
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('is-show');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => t.classList.remove('is-show'), 1600);
+  }
+
+  function getNodeById(id) {
+    let found = null;
+    (function walk(nodes) {
+      nodes.forEach((n) => {
+        if (n.id === id) found = n;
+        if (!found && n.children) walk(n.children);
+      });
+    })(orgTree);
+    return found;
+  }
+
+  function getChildrenOf(id) {
+    const n = getNodeById(id);
+    return (n && n.children) || [];
+  }
+
+  // ===== 渲染树 =====
+  function renderTree() {
+    const box = document.getElementById('tree');
+    box.innerHTML = '';
+
+    function walk(nodes, level, parentId) {
+      nodes.forEach((node) => {
+        const hasChildren = Array.isArray(node.children) && node.children.length > 0;
+        const isOpen = state.expanded.has(node.id);
+        // 子节点是否显示，取决于它的父节点是否展开
+        const visible = parentId ? state.expanded.has(parentId) : true;
+        const row = document.createElement('div');
+        row.className = 'tree-node' + (node.id === state.activeId ? ' is-active' : '');
+        row.style.paddingLeft = 6 + level * 16 + 'px';
+        row.dataset.id = node.id;
+        if (parentId) row.dataset.parent = parentId;
+        row.style.display = visible ? '' : 'none';
+
+        const d = deptMap[node.id] || {};
+        row.innerHTML = `
+          <span class="caret ${hasChildren ? (isOpen ? 'is-open' : '') : 'is-empty'}">${caretSvg}</span>
+          <span class="node-icon">${hasChildren ? folderSvg : buildingSvg}</span>
+          <span class="node-name">${node.name}</span>
+          <span class="node-count">${d.plan || 0}</span>
+        `;
+
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('.caret') && hasChildren) {
+            e.stopPropagation();
+            if (state.expanded.has(node.id)) state.expanded.delete(node.id);
+            else state.expanded.add(node.id);
+            renderTree();
+            return;
+          }
+          selectNode(node);
+        });
+
+        box.appendChild(row);
+
+        if (hasChildren) {
+          walk(node.children, level + 1, node.id);
+        }
+      });
+    }
+
+    walk(orgTree, 0, null);
+  }
+
+  // ===== 渲染右侧列表 =====
+  function renderList() {
+    const children = getChildrenOf(state.activeId);
+    const tbody = document.getElementById('tbody');
+    tbody.innerHTML = '';
+
+    if (children.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; height:120px; color: var(--text-secondary);">该部门下暂无下级部门</td></tr>`;
+      return;
+    }
+
+    children.forEach((node, idx) => {
+      const row = deptMap[node.id];
+      const ratio = row.plan > 0 ? Math.min(row.actual / row.plan, 1) : 0;
+      const cls = row.actual > row.plan ? 'is-over' : row.actual === row.plan ? 'is-full' : '';
+      const tag = row.status === 'enabled'
+        ? '<span class="tag tag--success">启用</span>'
+        : '<span class="tag tag--info">停用</span>';
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="col-center"><input type="checkbox" /></td>
+        <td><span class="cell-code">${row.code}</span></td>
+        <td><span class="cell-name">${row.name}</span></td>
+        <td class="is-muted">${row.parentName || '集团总部'}</td>
+        <td>${row.leader || '-'}</td>
+        <td class="col-center">
+          <span class="num-bar ${cls}">
+            <span>${row.actual}/${row.plan}</span>
+            <span class="track"><span class="fill" style="width:${ratio * 100}%"></span></span>
+          </span>
+        </td>
+        <td class="col-center is-muted">${(idx + 1) * 10}</td>
+        <td class="col-center">${tag}</td>
+        <td class="col-right">
+          <span class="ops">
+            <button class="link-btn" data-act="edit" data-id="${node.id}">编辑</button>
+            <button class="link-btn" data-act="addChild" data-id="${node.id}">新增下级</button>
+            <button class="link-btn ${row.status === 'enabled' ? 'link-btn--danger' : ''}" data-act="toggle" data-id="${node.id}">${row.status === 'enabled' ? '停用' : '启用'}</button>
+          </span>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // ===== 选中树节点 =====
+  function selectNode(node) {
+    state.activeId = node.id;
+    renderTree();
+    document.getElementById('scopeLabel').textContent = node.name;
+    renderList();
+  }
+
+  // ===== 弹窗 =====
+  function openModal(mode, opt) {
+    state.modalMode = mode;
+    state.editingId = opt && opt.id ? opt.id : null;
+
+    const mask = document.getElementById('modalMask');
+    const title = document.getElementById('modalTitle');
+    const fCode = document.getElementById('fCode');
+    const fName = document.getElementById('fName');
+    const fLeader = document.getElementById('fLeader');
+    const fPlan = document.getElementById('fPlan');
+    const fActual = document.getElementById('fActual');
+    const fStatus = document.getElementById('fStatus');
+    const fParent = document.getElementById('fParent');
+
+    // 填充上级部门下拉
+    fParent.innerHTML = '';
+    (function walk(nodes, level) {
+      nodes.forEach((n) => {
+        const opt = document.createElement('option');
+        opt.value = n.id;
+        opt.textContent = '　'.repeat(level) + n.name;
+        fParent.appendChild(opt);
+        if (n.children) walk(n.children, level + 1);
+      });
+    })(orgTree, 0);
+
+    if (mode === 'create') {
+      title.textContent = opt && opt.parentId ? '新增下级部门' : '新增部门';
+      fParent.value = (opt && opt.parentId) || state.activeId;
+      fCode.value = '';
+      fCode.disabled = false;
+      fName.value = '';
+      fLeader.value = '';
+      fPlan.value = 0;
+      fActual.value = 0;
+      fStatus.value = 'enabled';
+    } else {
+      const d = deptMap[state.editingId];
+      title.textContent = '编辑部门';
+      fParent.value = d.parentId || (getChildrenOf(d.parentId).length ? d.parentId : 'HQ');
+      fParent.value = d.parentId || 'HQ';
+      fCode.value = d.code;
+      fCode.disabled = true;
+      fName.value = d.name;
+      fLeader.value = d.leader || '';
+      fPlan.value = d.plan;
+      fActual.value = d.actual;
+      fStatus.value = d.status;
+    }
+
+    mask.classList.remove('is-hidden');
+  }
+
+  function closeModal() {
+    document.getElementById('modalMask').classList.add('is-hidden');
+  }
+
+  function confirmModal() {
+    const fCode = document.getElementById('fCode').value.trim();
+    const fName = document.getElementById('fName').value.trim();
+    const fLeader = document.getElementById('fLeader').value.trim();
+    const fPlan = parseInt(document.getElementById('fPlan').value, 10) || 0;
+    const fActual = parseInt(document.getElementById('fActual').value, 10) || 0;
+    const fStatus = document.getElementById('fStatus').value;
+    const fParentId = document.getElementById('fParent').value;
+
+    if (!fCode || !fName) {
+      showToast('编码和名称为必填');
+      return;
+    }
+
+    if (state.modalMode === 'create') {
+      const newId = 'D' + Date.now();
+      const node = getNodeById(fParentId) || orgTree[0];
+      if (!node.children) node.children = [];
+      node.children.push({ id: newId, code: fCode, name: fName, headcount: fPlan, leader: fLeader });
+      deptMap[newId] = {
+        code: fCode, name: fName, leader: fLeader,
+        plan: fPlan, actual: fActual, status: fStatus,
+        parentId: fParentId, parentName: node.name
+      };
+      state.expanded.add(fParentId);
+      state.activeId = fParentId;
+      showToast('已新增部门「' + fName + '」');
+    } else {
+      const d = deptMap[state.editingId];
+      d.name = fName;
+      d.leader = fLeader;
+      d.plan = fPlan;
+      d.actual = fActual;
+      d.status = fStatus;
+      const node = getNodeById(state.editingId);
+      if (node) {
+        node.name = fName;
+        node.headcount = fPlan;
+        node.leader = fLeader;
+      }
+      showToast('已保存「' + fName + '」');
+    }
+
+    closeModal();
+    renderTree();
+    document.getElementById('scopeLabel').textContent = (getNodeById(state.activeId) || {}).name || '';
+    renderList();
+  }
+
+  // ===== 确认弹窗（启停） =====
+  function openConfirm(text, onOk) {
+    document.getElementById('confirmText').textContent = text;
+    document.getElementById('confirmMask').classList.remove('is-hidden');
+    state.pendingAction = onOk;
+  }
+  function closeConfirm() {
+    document.getElementById('confirmMask').classList.add('is-hidden');
+    state.pendingAction = null;
+  }
+
+  // ===== 全局事件绑定 =====
+  function bindEvents() {
+    // 新增部门
+    document.getElementById('btnAddDept').addEventListener('click', () => {
+      openModal('create', { parentId: state.activeId });
+    });
+
+    // 工具栏按钮
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('modalCancel').addEventListener('click', closeModal);
+    document.getElementById('modalConfirm').addEventListener('click', confirmModal);
+
+    // 遮罩点击关闭
+    document.getElementById('modalMask').addEventListener('click', (e) => {
+      if (e.target.id === 'modalMask') closeModal();
+    });
+    document.getElementById('confirmMask').addEventListener('click', (e) => {
+      if (e.target.id === 'confirmMask') closeConfirm();
+    });
+
+    document.getElementById('confirmClose').addEventListener('click', closeConfirm);
+    document.getElementById('confirmCancel').addEventListener('click', closeConfirm);
+    document.getElementById('confirmOk').addEventListener('click', () => {
+      if (state.pendingAction) state.pendingAction();
+      closeConfirm();
+    });
+
+    // 表格操作按钮（事件委托）
+    document.getElementById('tbody').addEventListener('click', (e) => {
+      const btn = e.target.closest('.link-btn');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const act = btn.dataset.act;
+      if (act === 'edit') {
+        openModal('edit', { id });
+      } else if (act === 'addChild') {
+        openModal('create', { parentId: id });
+      } else if (act === 'toggle') {
+        const d = deptMap[id];
+        const target = d.status === 'enabled' ? '停用' : '启用';
+        openConfirm(`确认${target}部门「${d.name}」？`, () => {
+          d.status = d.status === 'enabled' ? 'disabled' : 'enabled';
+          showToast(`已${target}「${d.name}」`);
+          renderList();
+        });
+      }
+    });
+
+    // 全部展开 / 全部收起
+    document.querySelector('.tree-toolbar button').addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      const isCollapse = btn.textContent.includes('全部收起');
+      if (isCollapse) {
+        state.expanded.clear();
+        btn.textContent = '全部展开';
+      } else {
+        Object.keys(deptMap).forEach((id) => state.expanded.add(id));
+        btn.textContent = '全部收起';
+      }
+      renderTree();
+    });
+
+    // 键盘 ESC 关闭弹窗
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal();
+        closeConfirm();
+      }
+    });
+  }
+
+  // ===== 初始化 =====
+  renderTree();
+  renderList();
+  bindEvents();
+</script>
+</body>
+</html>

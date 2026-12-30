@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>预算明细子项 - 页面原型</title>
+<style>
+  /* =====================================================
+     与 BPC 系统（client/src/assets/styles/）对齐的设计变量
+     ===================================================== */
+  :root {
+    --primary: #1F3A5F;
+    --primary-light: #2E5282;
+    --accent: #E67E22;
+    --danger: #F56C6C;
+    --success: #67C23A;
+    --warning: #E67E22;
+    --info: #909399;
+    --bg: #F4F6FA;
+    --text: #303133;
+    --text-regular: #606266;
+    --text-secondary: #909399;
+    --text-placeholder: #C0C4CC;
+    --border: #EBEEF5;
+    --border-light: #F2F6FC;
+    --radius: 8px;
+    --radius-sm: 6px;
+    --shadow: 0 1px 4px rgba(0, 0, 0, .06);
+    --shadow-hover: 0 4px 16px rgba(0, 0, 0, .10);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ========== 页面骨架：sys-page ========== */
+  .sys-page {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* 页头 */
+  .page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-shrink: 0;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .breadcrumb {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+  .breadcrumb .sep { color: var(--text-placeholder); margin: 0 6px; }
+  .breadcrumb .current { color: var(--text-regular); font-weight: 500; }
+  .page-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--primary);
+    letter-spacing: 0.2px;
+  }
+
+  /* ========== 卡片：sys-card ========== */
+  .sys-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  /* ========== 主布局 ========== */
+  .layout {
+    flex: 1;
+    display: flex;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  /* 左侧：行项目树 */
+  .side {
+    width: 240px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .side-head {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--primary);
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .side-head .bar {
+    width: 3px;
+    height: 14px;
+    background: var(--primary);
+    border-radius: 2px;
+  }
+  .side-search {
+    padding: 12px 12px 6px;
+    flex-shrink: 0;
+  }
+  .side-meta {
+    padding: 0 14px 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+  .tree {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 8px 12px;
+  }
+  .tree-node {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--text-regular);
+    font-size: 13px;
+    transition: background 0.15s;
+  }
+  .tree-node:hover { background: var(--border-light); }
+  .tree-node.active {
+    background: rgba(31, 58, 95, 0.08);
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .tree-node .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tree-node .cnt {
+    font-size: 11px;
+    background: var(--border-light);
+    color: var(--text-secondary);
+    border-radius: 9px;
+    padding: 1px 7px;
+    min-width: 20px;
+    text-align: center;
+  }
+  .tree-node.active .cnt { background: var(--primary); color: #fff; }
+
+  /* 右侧：子项表 */
+  .main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .main-head {
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border-light);
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .main-title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--primary);
+  }
+  .main-title .sub {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+
+  /* ========== 工具栏：sys-toolbar ========== */
+  .sys-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .sys-toolbar__left,
+  .sys-toolbar__right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* ========== 输入 / 选择 / 按钮：sys-input / sys-select / sys-btn ========== */
+  .sys-input, .sys-select {
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.2s;
+  }
+  .sys-input:focus, .sys-select:focus { border-color: var(--primary-light); }
+  .sys-input::placeholder { color: var(--text-placeholder); }
+
+  .sys-input--search {
+    width: 200px;
+    padding-left: 30px;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C0C4CC' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 9px center / 14px;
+  }
+
+  .sys-select {
+    padding-right: 26px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23909399' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .sys-btn {
+    height: 32px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--text-regular);
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+  .sys-btn:hover:not(:disabled) { border-color: var(--primary-light); color: var(--primary); }
+  .sys-btn:disabled { cursor: not-allowed; opacity: 0.55; }
+
+  .sys-btn--primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .sys-btn--primary:hover:not(:disabled) {
+    background: var(--primary-light);
+    border-color: var(--primary-light);
+    color: #fff;
+  }
+
+  .sys-btn--text {
+    border: none;
+    background: transparent;
+    height: 26px;
+    padding: 0 6px;
+    color: var(--primary);
+  }
+  .sys-btn--text:hover:not(:disabled) { background: rgba(31, 58, 95, 0.06); }
+  .sys-btn--text-danger { color: var(--danger); }
+
+  /* ========== 表格：sys-table ========== */
+  .sys-table-wrap {
+    flex: 1;
+    overflow: auto;
+    margin: 0 16px;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    min-height: 0;
+  }
+  .sys-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .sys-table th, .sys-table td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-light);
+    white-space: nowrap;
+  }
+  .sys-table th {
+    background: #fafbfd;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .sys-table tbody tr:hover { background: #fafbfd; }
+  .sys-table tbody tr:last-child td { border-bottom: none; }
+  .sys-table td.is-muted { color: var(--text-secondary); }
+  .sys-table .col-actions { text-align: right; }
+  .sys-table tr.row-off td { color: var(--text-placeholder); }
+
+  .mono {
+    font-family: Consolas, Menlo, monospace;
+    font-size: 12.5px;
+    color: var(--text-regular);
+  }
+  .nm-cell .nm { color: var(--text); font-weight: 500; }
+  .nm-cell .req { color: var(--danger); margin-left: 2px; }
+  .nm-cell .unit { color: var(--text-secondary); font-size: 12px; margin-left: 6px; }
+
+  .sys-empty {
+    padding: 48px 0;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+
+  /* ========== 标签：sys-tag ========== */
+  .sys-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1;
+    background: rgba(31, 58, 95, 0.08);
+    color: var(--primary);
+    margin-right: 4px;
+  }
+  .sys-tag--success { background: rgba(103, 194, 58, 0.12); color: #4e9a2a; }
+  .sys-tag--warning { background: rgba(230, 126, 34, 0.12); color: #b8610f; }
+  .sys-tag--danger  { background: rgba(245, 108, 108, 0.12); color: #c23b3b; }
+  .sys-tag--info    { background: rgba(144, 147, 153, 0.14); color: var(--text-regular); }
+
+  /* 状态：可点击切换 */
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    font-size: 12.5px;
+    color: var(--success);
+  }
+  .status::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .status.off { color: var(--text-placeholder); }
+  .status.locked { cursor: not-allowed; color: var(--text-secondary); }
+
+  /* ========== 提示行 ========== */
+  .hint-line {
+    padding: 0 16px 10px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+
+  /* ========== 分页：sys-pager ========== */
+  .sys-pager {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    border-top: 1px solid var(--border-light);
+    flex-shrink: 0;
+  }
+  .sys-pager__spacer { flex: 1; }
+  .pgbtn {
+    height: 28px;
+    min-width: 28px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--text-regular);
+    padding: 0 9px;
+    font-size: 12.5px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .pgbtn:hover:not(:disabled) { border-color: var(--primary-light); color: var(--primary); }
+  .pgbtn.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .pgbtn:disabled { color: var(--text-placeholder); cursor: not-allowed; }
+
+  /* ========== 弹窗：sys-modal ========== */
+  .sys-modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 24, 39, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+  }
+  .sys-modal-mask.is-hidden { display: none; }
+  .sys-modal {
+    width: 520px;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 64px);
+    overflow: auto;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 16px 48px rgba(17, 24, 39, 0.24);
+    display: flex;
+    flex-direction: column;
+  }
+  .sys-modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    flex-shrink: 0;
+  }
+  .sys-modal__close {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-size: 18px;
+    line-height: 1;
+    width: 28px; height: 28px;
+    border-radius: var(--radius-sm);
+  }
+  .sys-modal__close:hover { background: var(--border-light); color: var(--text); }
+  .sys-modal__body {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .sys-modal__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 12px 20px 16px;
+    border-top: 1px solid var(--border-light);
+    flex-shrink: 0;
+  }
+
+  /* ========== 表单：sys-form-row ========== */
+  .sys-form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sys-form-row label {
+    font-size: 13px;
+    color: var(--text-regular);
+  }
+  .sys-form-row .sys-input,
+  .sys-form-row .sys-select {
+    width: 100%;
+    height: 34px;
+  }
+  .sys-form-row .sys-input.ro {
+    background: #f7f8fa;
+    color: var(--text-secondary);
+    cursor: not-allowed;
+  }
+  .sys-form-required { margin-left: 2px; color: var(--danger); }
+  .sys-form-rule {
+    color: var(--text-placeholder);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .sys-form-rule--error { color: var(--danger); }
+  .sys-form-row .sys-input.is-invalid { border-color: var(--danger); }
+
+  /* 复选框组 */
+  .sys-checkbox-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .sys-checkbox-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-regular);
+    cursor: pointer;
+  }
+  .sys-checkbox-item input[type="checkbox"] {
+    width: 14px; height: 14px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  /* 维度 chip 勾选 */
+  .dim-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dim-options label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 5px 13px;
+    font-size: 12.5px;
+    color: var(--text-regular);
+    cursor: pointer;
+    background: #fff;
+    transition: all 0.15s;
+  }
+  .dim-options label:has(input:checked) {
+    border-color: var(--primary);
+    background: rgba(31, 58, 95, 0.06);
+    color: var(--primary);
+  }
+  .dim-options input[type="checkbox"] {
+    width: 13px; height: 13px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .check-row { display: flex; gap: 20px; }
+  .check-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-regular);
+    cursor: pointer;
+  }
+  .check-row input[type="checkbox"] {
+    width: 14px; height: 14px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  /* 确认弹窗 */
+  .confirm-text {
+    font-size: 13.5px;
+    color: var(--text-regular);
+    line-height: 1.8;
+  }
+  .confirm-text .hl { color: var(--danger); font-weight: 600; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 64px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--success);
+    border-radius: var(--radius-sm);
+    padding: 10px 18px;
+    font-size: 13px;
+    color: var(--text);
+    box-shadow: var(--shadow-hover);
+    opacity: 0;
+    pointer-events: none;
+    transition: .22s;
+    z-index: 3000;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #d6dbe4; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #c2c9d6; }
+  ::-webkit-scrollbar-track { background: transparent; }
+</style>
+</head>
+<body>
+
+<div class="sys-page">
+  <!-- 页头 -->
+  <header class="page-header">
+    <div>
+      <div class="breadcrumb">
+        首页<span class="sep">/</span>主数据管理<span class="sep">/</span>
+        <span class="current">预算明细子项</span>
+      </div>
+      <h1 class="page-title">预算明细子项</h1>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- 左侧：行项目树 -->
+    <aside class="sys-card side">
+      <div class="side-head"><span class="bar"></span>预算行项目</div>
+      <div class="side-search">
+        <input type="text" class="sys-input sys-input--search" id="treeSearch" placeholder="搜索行项目" style="width: 100%;" />
+      </div>
+      <div class="side-meta" id="treeCount">共 0 个行项目</div>
+      <div class="tree" id="tree"></div>
+    </aside>
+
+    <!-- 右侧：子项表 -->
+    <section class="sys-card main">
+      <div class="main-head">
+        <div class="main-title">
+          <span id="curLpName">差旅费</span>
+          <span class="sub" id="curLpSub"></span>
+        </div>
+        <button class="sys-btn sys-btn--text" title="刷新" onclick="render()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+      </div>
+
+      <div class="sys-toolbar">
+        <div class="sys-toolbar__left">
+          <input type="text" class="sys-input sys-input--search" id="kw" placeholder="子项编码或名称" />
+          <button class="sys-btn sys-btn--primary" onclick="doQuery()">查询</button>
+          <button class="sys-btn" onclick="doReset()">重置</button>
+        </div>
+        <div class="sys-toolbar__right">
+          <button class="sys-btn sys-btn--primary" onclick="openEdit(null)">+ 新增子项</button>
+        </div>
+      </div>
+
+      <div class="hint-line" id="hintLine">编码创建后不可修改；关联维度与费用标准在各自页面维护，本页仅引用。</div>
+
+      <div class="sys-table-wrap">
+        <table class="sys-table">
+          <thead>
+            <tr>
+              <th style="width:40px;"><input type="checkbox" class="ck" id="ckAll" onchange="toggleAll(this.checked)" style="accent-color: var(--primary); cursor: pointer;" /></th>
+              <th style="width:100px;">子项编码</th>
+              <th style="width:180px;">子项名称</th>
+              <th style="width:100px;">填报方式</th>
+              <th>关联维度</th>
+              <th style="width:130px;">费用标准</th>
+              <th style="width:80px;">状态</th>
+              <th class="col-actions" style="width:130px;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="sys-pager">
+        <span id="pageInfo">共 0 条</span>
+        <span class="sys-pager__spacer"></span>
+        <select class="pgbtn" id="pageSize" onchange="changeSize()">
+          <option value="10">10 条/页</option>
+          <option value="20" selected>20 条/页</option>
+        </select>
+        <button class="pgbtn" id="prevBtn" onclick="turnPage(-1)">上一页</button>
+        <button class="pgbtn on" id="pageNo">1</button>
+        <button class="pgbtn" id="nextBtn" onclick="turnPage(1)">下一页</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 新增 / 编辑弹窗 -->
+<div class="sys-modal-mask is-hidden" id="editMask">
+  <div class="sys-modal">
+    <div class="sys-modal__header">
+      <span id="editTitle">新增子项</span>
+      <button class="sys-modal__close" onclick="closeModal('editMask')">×</button>
+    </div>
+    <div class="sys-modal__body">
+      <div class="sys-form-row">
+        <label>所属行项目</label>
+        <input type="text" class="sys-input ro" id="eLp" readonly />
+      </div>
+      <div class="sys-form-row">
+        <label>子项编码<span class="sys-form-required">*</span></label>
+        <input type="text" class="sys-input" id="eCode" placeholder="如 ZB-06" />
+        <span class="sys-form-rule" id="eCodeRule">创建后不可修改</span>
+      </div>
+      <div class="sys-form-row">
+        <label>子项名称<span class="sys-form-required">*</span></label>
+        <input type="text" class="sys-input" id="eName" placeholder="如 住宿费" />
+      </div>
+      <div class="sys-form-row">
+        <label>计量单位</label>
+        <select class="sys-select" id="eUnit">
+          <option>元/晚</option><option>元/次</option><option>元/天</option>
+          <option>元/人·月</option><option>元/月</option><option>元/年</option>
+        </select>
+      </div>
+      <div class="sys-form-row">
+        <label>关联维度<span class="sys-form-rule" style="margin-left: 6px;">（维度在独立页面维护，此处仅引用）</span></label>
+        <div class="dim-options" id="eDims"></div>
+      </div>
+      <div class="sys-form-row">
+        <label>填报方式</label>
+        <select class="sys-select" id="eMode" onchange="onModeChange()">
+          <option>标准控制</option><option>手工填报</option><option>待定</option>
+        </select>
+      </div>
+      <div class="sys-form-row" id="stdWrap">
+        <label>费用标准<span class="sys-form-rule" style="margin-left: 6px;">（仅标准控制可挂接）</span></label>
+        <select class="sys-select" id="eStd"></select>
+      </div>
+      <div class="sys-form-row">
+        <div class="check-row">
+          <label><input type="checkbox" id="eReq" /> 必填子项</label>
+          <label><input type="checkbox" id="eTotal" checked /> 参与合计</label>
+        </div>
+      </div>
+    </div>
+    <div class="sys-modal__footer">
+      <button class="sys-btn" onclick="closeModal('editMask')">取消</button>
+      <button class="sys-btn sys-btn--primary" onclick="saveEdit()">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 确认弹窗 -->
+<div class="sys-modal-mask is-hidden" id="confirmMask">
+  <div class="sys-modal" style="width: 420px;">
+    <div class="sys-modal__header">
+      <span id="cfTitle">操作确认</span>
+      <button class="sys-modal__close" onclick="closeModal('confirmMask')">×</button>
+    </div>
+    <div class="sys-modal__body">
+      <div class="confirm-text" id="cfText"></div>
+    </div>
+    <div class="sys-modal__footer">
+      <button class="sys-btn" onclick="closeModal('confirmMask')">取消</button>
+      <button class="sys-btn sys-btn--primary" id="cfOk" style="background: var(--danger); border-color: var(--danger);">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 维度库 ===== */
+var DIMS = [
+  {id:'REGION', name:'地区'},
+  {id:'RANK',   name:'职级'},
+  {id:'DEPT',   name:'部门'},
+  {id:'POST',   name:'岗位'}
+];
+
+/* ===== 费用标准库 ===== */
+var STDLIB = [
+  {id:'ST-HOTEL',   name:'住宿标准',     dims:['REGION','RANK']},
+  {id:'ST-TRAFFIC', name:'交通标准',     dims:['RANK']},
+  {id:'ST-MEAL',    name:'伙食补助标准', dims:['RANK']},
+  {id:'ST-OFFICE',  name:'办公费限额',   dims:['DEPT']},
+  {id:'ST-PHONE',   name:'话费限额',     dims:['POST']},
+  {id:'ST-WF',      name:'工资福利标准', dims:['DEPT','RANK']}
+];
+
+/* ===== 行项目 ===== */
+var LINEITEMS = [
+  {code:'LP-01', name:'差旅费',   enableSub:true},
+  {code:'LP-02', name:'办公费',   enableSub:true},
+  {code:'LP-03', name:'电话费',   enableSub:true},
+  {code:'LP-04', name:'工资福利', enableSub:true},
+  {code:'LP-05', name:'其他费用', enableSub:false}
+];
+
+/* ===== 明细子项 ===== */
+var SUBITEMS = [
+  {id:'SI-0101', lp:'LP-01', code:'ZB-01', name:'住宿费',   unit:'元/晚',    mode:'标准控制', dims:['REGION','RANK'], standard:'ST-HOTEL',  required:true,  inTotal:true, status:'启用', referenced:true},
+  {id:'SI-0102', lp:'LP-01', code:'ZB-02', name:'交通费',   unit:'元/次',    mode:'标准控制', dims:['RANK'],          standard:'ST-TRAFFIC',required:true,  inTotal:true, status:'启用', referenced:true},
+  {id:'SI-0103', lp:'LP-01', code:'ZB-03', name:'餐饮费',   unit:'元/天',    mode:'标准控制', dims:['RANK'],          standard:'ST-MEAL',   required:false, inTotal:true, status:'启用', referenced:false},
+  {id:'SI-0104', lp:'LP-01', code:'ZB-04', name:'洗衣费',   unit:'元/次',    mode:'手工填报', dims:[],                standard:'',          required:false, inTotal:true, status:'启用', referenced:false},
+  {id:'SI-0105', lp:'LP-01', code:'ZB-05', name:'市内交通', unit:'元/天',    mode:'待定',     dims:[],                standard:'',          required:false, inTotal:true, status:'启用', referenced:false},
+  {id:'SI-0201', lp:'LP-02', code:'ZB-11', name:'文具',     unit:'元/人·月', mode:'标准控制', dims:['DEPT'],          standard:'ST-OFFICE', required:false, inTotal:true, status:'启用', referenced:false},
+  {id:'SI-0202', lp:'LP-02', code:'ZB-12', name:'耗材',     unit:'元/人·月', mode:'标准控制', dims:['DEPT'],          standard:'ST-OFFICE', required:false, inTotal:true, status:'启用', referenced:false},
+  {id:'SI-0203', lp:'LP-02', code:'ZB-13', name:'快递',     unit:'元/月',    mode:'手工填报', dims:[],                standard:'',          required:false, inTotal:true, status:'启用', referenced:false},
+  {id:'SI-0204', lp:'LP-02', code:'ZB-14', name:'设备维护', unit:'元/次',    mode:'待定',     dims:[],                standard:'',          required:false, inTotal:true, status:'停用', referenced:false},
+  {id:'SI-0301', lp:'LP-03', code:'ZB-21', name:'销售岗通讯',unit:'元/月',   mode:'标准控制', dims:['POST'],          standard:'ST-PHONE',  required:true,  inTotal:true, status:'启用', referenced:false},
+  {id:'SI-0302', lp:'LP-03', code:'ZB-22', name:'后台岗通讯',unit:'元/月',   mode:'标准控制', dims:['POST'],          standard:'ST-PHONE',  required:true,  inTotal:true, status:'启用', referenced:false},
+  {id:'SI-0303', lp:'LP-03', code:'ZB-23', name:'管理岗通讯',unit:'元/月',   mode:'标准控制', dims:['POST'],          standard:'ST-PHONE',  required:true,  inTotal:true, status:'启用', referenced:false},
+  {id:'SI-0401', lp:'LP-04', code:'ZB-31', name:'基本工资', unit:'元/人·月', mode:'手工填报', dims:['DEPT'],          standard:'',          required:true,  inTotal:true, status:'启用', referenced:true},
+  {id:'SI-0402', lp:'LP-04', code:'ZB-32', name:'社保公积金',unit:'元/人·月',mode:'标准控制', dims:['DEPT','RANK'],   standard:'ST-WF',     required:true,  inTotal:true, status:'启用', referenced:false},
+  {id:'SI-0403', lp:'LP-04', code:'ZB-33', name:'福利费',   unit:'元/人·月', mode:'待定',     dims:[],                standard:'',          required:false, inTotal:true, status:'启用', referenced:false}
+];
+
+var state = { lp:'LP-01', kw:'', page:1, size:20, treeKw:'' };
+var editingId = null;
+
+function $(id){return document.getElementById(id);}
+function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function lineByCode(c){for(var i=0;i<LINEITEMS.length;i++){if(LINEITEMS[i].code===c)return LINEITEMS[i];}return LINEITEMS[0];}
+function dimById(id){for(var i=0;i<DIMS.length;i++){if(DIMS[i].id===id)return DIMS[i];}return null;}
+function stdById(id){for(var i=0;i<STDLIB.length;i++){if(STDLIB[i].id===id)return STDLIB[i];}return null;}
+function byId(id){for(var i=0;i<SUBITEMS.length;i++){if(SUBITEMS[i].id===id)return SUBITEMS[i];}return null;}
+function countOf(lp){return SUBITEMS.filter(function(s){return s.lp===lp;}).length;}
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show');},2200);}
+
+/* ===== 左侧树 ===== */
+function renderTree(){
+  var kw = state.treeKw.trim();
+  var html = '';
+  LINEITEMS.forEach(function(lp){
+    if(!lp.enableSub) return; // 未启用明细子项的行项目不在此显示（启用在预算行项目页面控制）
+    if(kw && lp.name.indexOf(kw)===-1 && lp.code.toLowerCase().indexOf(kw.toLowerCase())===-1) return;
+    var active = lp.code===state.lp ? ' active' : '';
+    var cnt = countOf(lp.code);
+    html += '<div class="tree-node'+active+'" onclick="selectLp(\''+lp.code+'\')">'
+         + '<span class="nm">'+esc(lp.name)+'</span>'
+         + '<span class="cnt">'+cnt+'</span>'
+         + '</div>';
+  });
+  $('tree').innerHTML = html;
+  var shown = LINEITEMS.filter(function(lp){return lp.enableSub && (!kw || lp.name.indexOf(kw)>-1 || lp.code.toLowerCase().indexOf(kw.toLowerCase())>-1);}).length;
+  $('treeCount').textContent = '共 '+shown+' 个行项目';
+}
+$('treeSearch').oninput=function(){state.treeKw=this.value;renderTree();};
+function selectLp(code){state.lp=code;state.page=1;render();}
+
+/* ===== 右侧表格 ===== */
+function filteredRows(){
+  var lp = lineByCode(state.lp);
+  if(!lp.enableSub) return [];
+  return SUBITEMS.filter(function(s){
+    if(s.lp!==state.lp) return false;
+    if(state.kw){
+      var k=state.kw.trim().toLowerCase();
+      if(s.name.toLowerCase().indexOf(k)===-1 && s.code.toLowerCase().indexOf(k)===-1) return false;
+    }
+    return true;
+  });
+}
+function dimTags(s){
+  if(!s.dims.length) return '<span class="is-muted">— 不关联 —</span>';
+  return s.dims.map(function(id){var d=dimById(id);return d?('<span class="sys-tag">'+d.name+'</span>'):'';}).join('');
+}
+function stdCell(s){
+  if(s.mode!=='标准控制') return '<span class="is-muted">—</span>';
+  if(!s.standard) return '<span class="is-muted">未挂接</span>';
+  var st=stdById(s.standard);
+  return st?('<span>'+esc(st.name)+'</span>'):'<span class="is-muted">未挂接</span>';
+}
+function statusCell(s){
+  if(s.referenced){
+    return '<span class="status locked" title="已被预算引用，不能停用">'+s.status+'</span>';
+  }
+  var off = s.status==='停用';
+  return '<span class="status'+(off?' off':'')+'" title="点击切换启用 / 停用" onclick="askToggle(\''+s.id+'\')">'+s.status+'</span>';
+}
+function render(){
+  renderTree();
+  var lp=lineByCode(state.lp);
+  $('curLpName').textContent=lp.name;
+  $('curLpSub').textContent = '共 '+countOf(lp.code)+' 个子项';
+  $('hintLine').textContent = '编码创建后不可修改；关联维度与费用标准在各自页面维护，本页仅引用。';
+
+  var tb=$('tbody');
+  var rows=filteredRows();
+  var total=rows.length;
+  var pages=Math.max(1,Math.ceil(total/state.size));
+  if(state.page>pages)state.page=pages;
+  var start=(state.page-1)*state.size;
+  var pageRows=rows.slice(start,start+state.size);
+
+  if(!pageRows.length){
+    tb.innerHTML='<tr><td colspan="8"><div class="sys-empty">当前筛选条件下暂无子项</div></td></tr>';
+  }else{
+    tb.innerHTML=pageRows.map(function(s){
+      var off = s.status==='停用';
+      var ops = s.referenced
+        ? '<button class="sys-btn sys-btn--text" onclick="openEdit(\''+s.id+'\')">编辑</button><span class="is-muted" style="font-size: 12px; margin-left: 8px;">已被引用</span>'
+        : '<button class="sys-btn sys-btn--text" onclick="openEdit(\''+s.id+'\')">编辑</button><button class="sys-btn sys-btn--text sys-btn--text-danger" onclick="askDelete(\''+s.id+'\')">删除</button>';
+      return '<tr class="'+(off?'row-off':'')+'">'
+        + '<td><input type="checkbox" class="rowck" data-id="'+s.id+'" style="accent-color: var(--primary); cursor: pointer;" /></td>'
+        + '<td class="mono">'+esc(s.code)+'</td>'
+        + '<td class="nm-cell"><span class="nm">'+esc(s.name)+'</span>'+(s.required?'<span class="req">*</span>':'')+'<span class="unit">'+esc(s.unit)+'</span></td>'
+        + '<td>'+esc(s.mode)+'</td>'
+        + '<td>'+dimTags(s)+'</td>'
+        + '<td>'+stdCell(s)+'</td>'
+        + '<td>'+statusCell(s)+'</td>'
+        + '<td class="col-actions">'+ops+'</td>'
+        + '</tr>';
+    }).join('');
+  }
+  $('pageInfo').textContent='共 '+total+' 条 · 第 '+state.page+' 页 / '+pages;
+  $('prevBtn').disabled=state.page<=1;
+  $('nextBtn').disabled=state.page>=pages;
+  $('pageNo').textContent=state.page;
+  $('ckAll').checked=false;
+}
+
+/* ===== 查询 / 筛选 ===== */
+function doQuery(){state.kw=$('kw').value;state.page=1;render();}
+function doReset(){$('kw').value='';state.kw='';state.page=1;render();}
+function turnPage(d){state.page+=d;render();}
+function changeSize(){state.size=parseInt($('pageSize').value,10);state.page=1;render();}
+$('kw').addEventListener('keydown',function(e){if(e.key==='Enter')doQuery();});
+function toggleAll(c){document.querySelectorAll('.rowck').forEach(function(cb){cb.checked=c;});}
+
+/* ===== 新增 / 编辑 ===== */
+function dimCheckboxes(selected){
+  return DIMS.map(function(d){
+    return '<label><input type="checkbox" class="edim" value="'+d.id+'" '+(selected.indexOf(d.id)>-1?'checked':'')+' /> '+d.name+'</label>';
+  }).join('');
+}
+function stdOptions(selected){
+  var html='<option value="">不挂接（手工填报）</option>';
+  STDLIB.forEach(function(st){
+    var sel=st.id===selected?'selected':'';
+    html+='<option value="'+st.id+'" '+sel+'>'+st.name+'（'+st.dims.map(function(d){return dimById(d).name;}).join('×')+'）</option>';
+  });
+  return html;
+}
+function openEdit(id){
+  editingId=id;
+  var s=id?byId(id):null;
+  $('editTitle').textContent=s?('编辑子项 · '+s.name):'新增子项';
+  $('eLp').value=lineByCode(state.lp).name;
+  $('eCode').value=s?s.code:'';
+  $('eCode').readOnly=!!s;
+  $('eCode').classList.toggle('ro',!!s);
+  $('eCodeRule').textContent = s ? '编码创建后不可修改' : '创建后不可修改';
+  $('eName').value=s?s.name:'';
+  $('eUnit').value=s?s.unit:'元/次';
+  $('eDims').innerHTML=dimCheckboxes(s?s.dims:[]);
+  $('eMode').value=s?s.mode:'标准控制';
+  $('eStd').innerHTML=stdOptions(s?s.standard:'');
+  $('eReq').checked=s?s.required:false;
+  $('eTotal').checked=s?s.inTotal:true;
+  onModeChange();
+  showModal('editMask');
+}
+function onModeChange(){ $('stdWrap').style.display = $('eMode').value==='标准控制'?'':'none'; }
+function saveEdit(){
+  var code=$('eCode').value.trim();
+  var name=$('eName').value.trim();
+  if(!code||!name){toast('请填写子项编码与名称');return;}
+  var dims=Array.prototype.map.call(document.querySelectorAll('.edim:checked'),function(c){return c.value;});
+  var mode=$('eMode').value;
+  var std = mode==='标准控制' ? $('eStd').value : '';
+  if(mode==='标准控制' && !std){toast('标准控制方式必须挂接一个费用标准');return;}
+  var data={
+    lp:state.lp, code:code, name:name, unit:$('eUnit').value,
+    mode:mode, dims:dims, standard:std,
+    required:$('eReq').checked, inTotal:$('eTotal').checked,
+    status:'启用', referenced:false
+  };
+  if(editingId){
+    var s=byId(editingId);
+    Object.assign(s,data);
+    toast('子项「'+name+'」已保存');
+  }else{
+    if(SUBITEMS.some(function(x){return x.code===code;})){toast('子项编码 '+code+' 已存在');return;}
+    data.id='SI-N'+Date.now();
+    SUBITEMS.push(data);
+    toast('子项「'+name+'」已新增');
+  }
+  closeModal('editMask');
+  render();
+}
+
+/* ===== 停用 / 删除 ===== */
+function askToggle(id){
+  var s=byId(id);
+  if(s.referenced){toast('该子项已被预算引用，不能停用');return;}
+  var willOff=s.status==='启用';
+  $('cfTitle').textContent=willOff?'停用子项':'启用子项';
+  $('cfText').innerHTML=willOff
+    ? ('确定停用子项 <span class="hl">'+esc(s.name)+'（'+esc(s.code)+'）</span> 吗？<br>停用后填报端不再显示该子项，历史预算数据仍可回溯。')
+    : ('确定重新启用子项 <span class="hl">'+esc(s.name)+'（'+esc(s.code)+'）</span> 吗？');
+  $('cfOk').onclick=function(){s.status=willOff?'停用':'启用';closeModal('confirmMask');render();toast(willOff?'已停用':'已启用');};
+  showModal('confirmMask');
+}
+function askDelete(id){
+  var s=byId(id);
+  if(s.referenced){toast('该子项已被预算引用，不能删除，建议停用');return;}
+  $('cfTitle').textContent='删除子项';
+  $('cfText').innerHTML='确定删除子项 <span class="hl">'+esc(s.name)+'（'+esc(s.code)+'）</span> 吗？<br>删除后不可恢复，未被引用的子项才允许删除。';
+  $('cfOk').onclick=function(){
+    SUBITEMS=SUBITEMS.filter(function(x){return x.id!==id;});
+    closeModal('confirmMask');render();toast('子项已删除');
+  };
+  showModal('confirmMask');
+}
+
+/* ===== 弹窗 ===== */
+function showModal(id){$(id).classList.remove('is-hidden');}
+function closeModal(id){$(id).classList.add('is-hidden');}
+document.querySelectorAll('.sys-modal-mask').forEach(function(m){
+  m.addEventListener('click',function(e){if(e.target===m)m.classList.add('is-hidden');});
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){
+    document.querySelectorAll('.sys-modal-mask').forEach(function(m){m.classList.add('is-hidden');});
+  }
+});
+
+render();
+</script>
+</body>
+</html>

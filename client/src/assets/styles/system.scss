@@ -51,6 +51,22 @@
   border-color: var(--primary-light);
 }
 
+/* 字段权限/业务只读：明显的禁用视觉 */
+.sys-input:disabled,
+.sys-select:disabled,
+.sys-form-row textarea.sys-input:disabled {
+  background: #f5f7fa;
+  color: #909399;
+  border-color: #e4e7ed;
+  cursor: not-allowed;
+  -webkit-text-fill-color: #909399;
+}
+
+.sys-input:disabled::placeholder,
+.sys-select:disabled::placeholder {
+  color: #c0c4cc;
+}
+
 .sys-input--search {
   width: 200px;
   padding-left: 30px;

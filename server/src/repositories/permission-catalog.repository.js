@@ -67,6 +67,18 @@ export async function listFields(tenantId, connection) {
   }));
 }
 
+/** 该菜单下是否 seed 了字段目录。>0 表示该菜单启用字段权限模型。 */
+export async function countFieldsByMenuCode(tenantId, menuCode, connection) {
+  const [rows] = await executor(connection).execute(
+    `SELECT COUNT(pf.id) AS cnt
+       FROM permission_fields pf
+       JOIN permission_menus pm ON pm.tenant_id = pf.tenant_id AND pm.id = pf.menu_id
+      WHERE pf.tenant_id = ? AND pm.code = ? AND pf.is_enabled = 1`,
+    [tenantId, menuCode],
+  );
+  return Number(rows[0]?.cnt ?? 0);
+}
+
 export async function findActionCodesByRoleId(tenantId, roleId, connection) {
   const [rows] = await executor(connection).execute(
     `SELECT pa.code

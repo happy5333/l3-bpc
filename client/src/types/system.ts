@@ -17,8 +17,63 @@ export interface BudgetLineTemplate {
   name: string;
   budgetType: BudgetLineTemplateType;
   status: EntityStatus;
+  enableSub: boolean;
   subjectCode: string | null;
   description: string | null;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** L3-BPC-SPEC-011 预算明细子项 */
+export type SubItemFillMode = 'standard' | 'manual' | 'pending';
+export type SubItemUnit = '元/晚' | '元/次' | '元/天' | '元/人·月' | '元/月' | '元/年';
+
+export interface BudgetSubItem {
+  id: number;
+  tenantId: number;
+  lineTemplateId: number;
+  code: string;
+  name: string;
+  unit: SubItemUnit;
+  fillMode: SubItemFillMode;
+  dims: string[];
+  standardId: number | null;
+  required: boolean;
+  inTotal: boolean;
+  status: EntityStatus;
+  referenced: boolean;
+  sortOrder: number;
+  description: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** L3-BPC-SPEC-012 预算维度维护 */
+export interface BudgetDimension {
+  id: number;
+  tenantId: number;
+  code: string;
+  name: string;
+  hasLevel: boolean;
+  note: string | null;
+  sortOrder: number;
+  memberCount: number;
+  referencedCount: number;
+  referencedBy: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BudgetDimensionMember {
+  id: number;
+  tenantId: number;
+  dimensionId: number;
+  memberCode: string;
+  memberName: string;
+  parentId: number | null;
+  parentName: string | null;
+  status: EntityStatus;
   sortOrder: number;
   createdAt: string;
   updatedAt: string;

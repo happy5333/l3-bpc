@@ -159,6 +159,28 @@ const routes: RouteRecordRaw[] = [
           permission: 'lineTemplate:read',
         },
       },
+      {
+        path: 'master/sub-items',
+        name: 'master-sub-items',
+        component: () => import('@/views/system/SubItemsView.vue'),
+        meta: {
+          tabKey: 'master-sub-items',
+          titleKey: 'master.nav.subItems',
+          iconKey: 'settings',
+          permission: 'subItem:read',
+        },
+      },
+      {
+        path: 'master/dimensions',
+        name: 'master-dimensions',
+        component: () => import('@/views/system/DimensionsView.vue'),
+        meta: {
+          tabKey: 'master-dimensions',
+          titleKey: 'master.nav.dimensions',
+          iconKey: 'settings',
+          permission: 'dimension:read',
+        },
+      },
       ...placeholderRoutes,
     ],
   },

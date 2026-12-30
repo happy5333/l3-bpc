@@ -4,7 +4,7 @@ function executor(connection) {
   return connection ?? pool;
 }
 
-const LINE_TEMPLATE_SELECT = `SELECT id, tenant_id, code, name, budget_type, status, subject_code,
+const LINE_TEMPLATE_SELECT = `SELECT id, tenant_id, code, name, budget_type, status, enable_sub, subject_code,
        description, sort_order, created_by, updated_by, created_at, updated_at
   FROM budget_line_templates`;
 
@@ -16,6 +16,7 @@ function mapRow(row) {
     name: row.name,
     budgetType: row.budget_type,
     status: row.status,
+    enableSub: !!row.enable_sub,
     subjectCode: row.subject_code ?? null,
     description: row.description ?? null,
     sortOrder: row.sort_order,
@@ -78,22 +79,22 @@ export async function findByCode(tenantId, code, connection) {
   return rows[0] ? { id: rows[0].id } : null;
 }
 
-export async function create({ tenantId, code, name, budgetType, subjectCode, description, sortOrder, createdBy }, connection) {
+export async function create({ tenantId, code, name, budgetType, subjectCode, description, sortOrder, enableSub, createdBy }, connection) {
   const [result] = await executor(connection).execute(
-    `INSERT INTO budget_line_templates (tenant_id, code, name, budget_type, subject_code, description, sort_order, created_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [tenantId, code, name, budgetType, subjectCode ?? null, description ?? null, sortOrder, createdBy ?? null],
+    `INSERT INTO budget_line_templates (tenant_id, code, name, budget_type, subject_code, description, sort_order, enable_sub, created_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [tenantId, code, name, budgetType, subjectCode ?? null, description ?? null, sortOrder, enableSub ? 1 : 0, createdBy ?? null],
   );
 
   return result.insertId;
 }
 
-export async function updateInfo({ tenantId, lineId, name, subjectCode, description, sortOrder, updatedBy }, connection) {
+export async function updateInfo({ tenantId, lineId, name, subjectCode, description, sortOrder, enableSub, updatedBy }, connection) {
   const [result] = await executor(connection).execute(
     `UPDATE budget_line_templates
-        SET name = ?, subject_code = ?, description = ?, sort_order = ?, updated_by = ?
+        SET name = ?, subject_code = ?, description = ?, sort_order = ?, enable_sub = ?, updated_by = ?
       WHERE tenant_id = ? AND id = ?`,
-    [name, subjectCode ?? null, description ?? null, sortOrder, updatedBy ?? null, tenantId, lineId],
+    [name, subjectCode ?? null, description ?? null, sortOrder, enableSub ? 1 : 0, updatedBy ?? null, tenantId, lineId],
   );
 
   return result.affectedRows;

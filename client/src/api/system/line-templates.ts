@@ -16,6 +16,7 @@ export interface CreateLineTemplatePayload {
   subjectCode?: string;
   description?: string;
   sortOrder?: number;
+  enableSub?: boolean;
 }
 
 export interface UpdateLineTemplatePayload {
@@ -23,6 +24,7 @@ export interface UpdateLineTemplatePayload {
   subjectCode?: string | null;
   description?: string | null;
   sortOrder?: number;
+  enableSub?: boolean;
 }
 
 export function listLineTemplates(
